@@ -1,0 +1,10 @@
+{
+  "final_body_gains": [
+    0.2,
+    0.3,
+    1.0
+  ],
+  "approach_linear_limit": null,
+  "final_linear_limit": 0.1,
+  "final_lateral_limit": 0.1
+}

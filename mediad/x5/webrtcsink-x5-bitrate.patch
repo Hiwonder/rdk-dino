@@ -1,0 +1,41 @@
+--- a/src/webrtcsink/imp.rs
++++ b/src/webrtcsink/imp.rs
+@@ -847,6 +847,9 @@
+                 enc.set_property("max-key-frame-interval", 715827882u64);
+                 enc.set_property("speed-preset", 10u32);
+             }
++            "x5h264enc" => {
++                enc.set_property("bitrate", (start_bitrate / 1000).clamp(1, 700_000));
++            }
+             "vpuenc_h264" => {
+                 enc.set_property("bitrate", start_bitrate / 1000);
+                 enc.set_property("gop-size", 2560u32);
+@@ -1114,6 +1117,7 @@
+                 | "nvav1enc"
+                 | "av1enc"
+                 | "rav1enc"
++                | "x5h264enc"
+                 | "vpuenc_h264"
+                 | "nvv4l2av1enc"
+                 | "vavp8enc"
+@@ -1133,6 +1137,7 @@
+         let bitrate = match self.factory_name.as_str() {
+             "vp8enc" | "vp9enc" => self.element.property::<i32>("target-bitrate"),
+             "av1enc" => (self.element.property::<u32>("target-bitrate") * 1000) as i32,
++            "x5h264enc" => (self.element.property::<u32>("bitrate") * 1000) as i32,
+             "x264enc" | "nvh264enc" | "nvh265enc" | "vaapih264enc" | "vaapivp8enc"
+             | "vaapivp9enc" | "qsvh264enc" | "nvav1enc" | "vpuenc_h264" | "vavp8enc"
+             | "vavp8lpenc" | "vavp9enc" | "vavp9lpenc" | "vah264enc" | "vah264lpenc"
+@@ -1172,6 +1177,12 @@
+             "av1enc" => self
+                 .element
+                 .set_property("target-bitrate", (bitrate / 1000) as u32),
++            "x5h264enc" => {
++                self.element
++                    .set_property("bitrate", (bitrate / 1000).clamp(1, 700_000) as u32);
++                // 通用降分辨率策略会产生 VPU 不接受的尺寸，保持原始视频规格。
++                return Ok(());
++            }
+             "x264enc" | "nvh264enc" | "nvh265enc" | "vaapih264enc" | "vaapivp8enc"
+             | "vaapivp9enc" | "qsvh264enc" | "nvav1enc" | "vpuenc_h264" | "vavp8enc"
+             | "vavp8lpenc" | "vavp9enc" | "vavp9lpenc" | "vah264enc" | "vah264lpenc"

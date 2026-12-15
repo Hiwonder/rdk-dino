@@ -1,0 +1,15 @@
+[Unit]
+Description=WonderDuck 本机 IMX219 1080p 镜头阴影标定
+ConditionPathExists=/etc/robot/camera/imx219-1080p-local.json
+ConditionPathExists=/usr/hobot/lib/sensor/imx219_1920x1080_tuning.json
+Before=cam-service.service
+
+[Mount]
+# SDK 固定从下列路径读取 IQ，单文件只读挂载便于恢复厂商标定。
+What=/etc/robot/camera/imx219-1080p-local.json
+Where=/usr/hobot/lib/sensor/imx219_1920x1080_tuning.json
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=local-fs.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=RDK Dino cooling fan power-on control (gpio399)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/rdkdino-fan-ctl on
+ExecStop=/usr/local/bin/rdkdino-fan-ctl off
+
+[Install]
+WantedBy=multi-user.target

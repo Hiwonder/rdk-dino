@@ -1,0 +1,4 @@
+[submodule "extensions/rdkdino_studio"]
+	path = extensions/rdkdino_studio
+	url = https://github.com/Hiwonder/rdkdino_studio.git
+	branch = main

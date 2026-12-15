@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WRAP="/usr/local/libexec/rdkdino-audio-fan-wrap"
+
+usage() {
+    echo "Usage: $(basename "$0") {on|off|status}" >&2
+    exit 1
+}
+
+get_state() {
+    awk -F= '/^ENABLE_DENOISE=/{print $2; exit}' "$WRAP"
+}
+
+case "${1:-status}" in
+    on|1)
+        sed -i -E 's/^ENABLE_DENOISE=.*/ENABLE_DENOISE=1/' "$WRAP"
+        echo "Denoise: ON (ENABLE_DENOISE=1)"
+        ;;
+    off|0)
+        sed -i -E 's/^ENABLE_DENOISE=.*/ENABLE_DENOISE=0/' "$WRAP"
+        echo "Denoise: OFF (ENABLE_DENOISE=0)"
+        ;;
+    status)
+        st="$(get_state)"
+        if [ "$st" = "1" ]; then
+            echo "Denoise: ON (ENABLE_DENOISE=1)"
+        else
+            echo "Denoise: OFF (ENABLE_DENOISE=${st:-0})"
+        fi
+        ;;
+    *)
+        usage
+        ;;
+esac

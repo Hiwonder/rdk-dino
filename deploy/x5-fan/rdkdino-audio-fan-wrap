@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# Shared wrapper for /usr/bin/arecord and /usr/bin/aplay:
+# - Only pauses cooling fan (gpio399=0) for webpadd (web recording/playback)
+# - Waits 1.0s after turning fan off so blades coast to a full stop
+# - Preserves original stdin for piped playback (e.g. audio-output.py / voice.rs)
+# - Reference-counts concurrent audio processes and restores fan (gpio399=1) when all finish
+
+REAL_BIN="$1"
+shift
+
+FAN_VAL="/sys/class/gpio/gpio399/value"
+STATE_DIR="/run/rdkdino-fan-pause"
+LOCK_FILE="${STATE_DIR}/lock"
+SPINDOWN_MS=1000
+ENABLE_DENOISE=0
+DENOISE_AF="highpass=f=150,lowpass=f=7000,arnndn=m=/usr/local/share/rnnoise/sh.rnnn,afftdn=nr=12:nf=-35"
+
+is_from_webpadd() {
+    local p=$PPID
+    local depth=0
+    while [ -n "$p" ] && [ "$p" -gt 1 ] && [ "$depth" -lt 12 ]; do
+        if [ "$(cat "/proc/$p/comm" 2>/dev/null)" = "webpadd" ]; then
+            return 0
+        fi
+        p="$(awk '/^PPid:/{print $2}' "/proc/$p/status" 2>/dev/null)"
+        depth=$((depth + 1))
+    done
+    return 1
+}
+
+if ! is_from_webpadd; then
+    exec "$REAL_BIN" "$@"
+fi
+
+for arg in "$@"; do
+    case "$arg" in
+        -l|-L|--list-devices|--list-pcms|-h|--help|--version)
+            exec "$REAL_BIN" "$@"
+            ;;
+    esac
+done
+
+USE_DENOISE=0
+if [ "$ENABLE_DENOISE" = "1" ] && [ "$REAL_BIN" = "/usr/bin/arecord" ] && [ -x /usr/bin/ffmpeg ]; then
+    RAW_FMT=0
+    HAS_S16=0
+    RATE=""
+    CH=""
+    prev=""
+    for arg in "$@"; do
+        case "$prev" in
+            -t) [ "$arg" = "raw" ] && RAW_FMT=1 ;;
+            -f) [ "$arg" = "S16_LE" ] && HAS_S16=1 ;;
+            -r) RATE="$arg" ;;
+            -c) CH="$arg" ;;
+        esac
+        prev="$arg"
+    done
+    if [ "$RAW_FMT" = "1" ] && [ "$HAS_S16" = "1" ] && [ -n "$RATE" ] && [ -n "$CH" ]; then
+        USE_DENOISE=1
+    fi
+fi
+
+exec 3<&0
+
+if [ ! -d "$STATE_DIR" ]; then
+    mkdir -p "$STATE_DIR" 2>/dev/null || true
+    chmod 0775 "$STATE_DIR" 2>/dev/null || true
+fi
+
+LEASE_FILE="${STATE_DIR}/pid-$$"
+WAS_ON_FILE="${STATE_DIR}/was_on"
+OFF_AT_FILE="${STATE_DIR}/off_at_ms"
+
+now_ms() {
+    date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 ))
+}
+
+prune_stale_leases() {
+    local f pid
+    for f in "${STATE_DIR}"/pid-*; do
+        [ -e "$f" ] || continue
+        pid="${f##*/pid-}"
+        if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+            rm -f "$f" 2>/dev/null || true
+        fi
+    done
+}
+
+HOLDING_LEASE=0
+WAIT_MS=0
+
+if [ -w "$FAN_VAL" ]; then
+    if exec 9>>"$LOCK_FILE" 2>/dev/null; then
+        if flock -w 5 9 2>/dev/null; then
+            prune_stale_leases
+            : > "$LEASE_FILE" 2>/dev/null && HOLDING_LEASE=1
+            cur="$(cat "$FAN_VAL" 2>/dev/null || true)"
+            if [ "$cur" = "1" ]; then
+                if echo 0 > "$FAN_VAL" 2>/dev/null; then
+                    : > "$WAS_ON_FILE" 2>/dev/null || true
+                    now_ms > "$OFF_AT_FILE" 2>/dev/null || true
+                    WAIT_MS=$SPINDOWN_MS
+                fi
+            elif [ -r "$OFF_AT_FILE" ]; then
+                off_at="$(cat "$OFF_AT_FILE" 2>/dev/null || echo 0)"
+                elapsed=$(( $(now_ms) - off_at ))
+                if [ "$elapsed" -ge 0 ] && [ "$elapsed" -lt "$SPINDOWN_MS" ]; then
+                    WAIT_MS=$(( SPINDOWN_MS - elapsed ))
+                fi
+            fi
+            flock -u 9 2>/dev/null || true
+        fi
+        exec 9>&- 2>/dev/null || true
+    fi
+fi
+
+CHILD_PID=""
+FFMPEG_PID=""
+FIFO_PATH=""
+ABORTED=0
+
+cleanup() {
+    exec 3<&- 2>/dev/null || true
+    if [ -n "$FIFO_PATH" ]; then
+        rm -f "$FIFO_PATH" 2>/dev/null || true
+    fi
+    if [ "$HOLDING_LEASE" = "1" ]; then
+        HOLDING_LEASE=0
+        if exec 9>>"$LOCK_FILE" 2>/dev/null; then
+            if flock -w 5 9 2>/dev/null; then
+                rm -f "$LEASE_FILE" 2>/dev/null || true
+                prune_stale_leases
+                has_other=0
+                for f in "${STATE_DIR}"/pid-*; do
+                    [ -e "$f" ] && has_other=1 && break
+                done
+                if [ "$has_other" = "0" ] && [ -e "$WAS_ON_FILE" ]; then
+                    echo 1 > "$FAN_VAL" 2>/dev/null || true
+                    rm -f "$WAS_ON_FILE" "$OFF_AT_FILE" 2>/dev/null || true
+                fi
+                flock -u 9 2>/dev/null || true
+            fi
+            exec 9>&- 2>/dev/null || true
+        fi
+    fi
+}
+
+forward_sig() {
+    ABORTED=1
+    if [ -n "$CHILD_PID" ]; then
+        kill -"$1" "$CHILD_PID" 2>/dev/null || true
+    fi
+}
+
+trap cleanup EXIT
+trap "forward_sig INT" INT
+trap "forward_sig TERM" TERM
+trap "forward_sig HUP" HUP
+
+if [ "$WAIT_MS" -gt 0 ]; then
+    sleep_sec=$(awk -v ms="$WAIT_MS" "BEGIN { printf \"%.3f\", ms/1000.0 }")
+    sleep "$sleep_sec" </dev/null &
+    CHILD_PID=$!
+    wait "$CHILD_PID" 2>/dev/null || true
+    CHILD_PID=""
+    if [ "$ABORTED" = "1" ]; then
+        exit 130
+    fi
+fi
+
+if [ "$USE_DENOISE" = "1" ]; then
+    FIFO_PATH="${STATE_DIR}/pcm-$$.fifo"
+    mkfifo "$FIFO_PATH"
+    /usr/bin/ffmpeg -hide_banner -loglevel error \
+        -f s16le -ar "$RATE" -ac "$CH" -i "$FIFO_PATH" \
+        -af "$DENOISE_AF" \
+        -f s16le -ar "$RATE" -ac "$CH" pipe:1 </dev/null &
+    FFMPEG_PID=$!
+    "$REAL_BIN" "$@" > "$FIFO_PATH" <&3 3<&- &
+    CHILD_PID=$!
+    wait "$CHILD_PID"
+    rc=$?
+    if kill -0 "$CHILD_PID" 2>/dev/null; then
+        wait "$CHILD_PID"
+        rc=$?
+    fi
+    wait "$FFMPEG_PID" 2>/dev/null || true
+    exit "$rc"
+else
+    "$REAL_BIN" "$@" <&3 3<&- &
+    CHILD_PID=$!
+    wait "$CHILD_PID"
+    rc=$?
+    if kill -0 "$CHILD_PID" 2>/dev/null; then
+        wait "$CHILD_PID"
+        rc=$?
+    fi
+    exit "$rc"
+fi

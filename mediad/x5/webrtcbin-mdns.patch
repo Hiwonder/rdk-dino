@@ -1,0 +1,45 @@
+--- a/ext/webrtc/gstwebrtcbin.c
++++ b/ext/webrtc/gstwebrtcbin.c
+@@ -578,6 +578,8 @@
+   return NULL;
+ }
+ 
++#include "webrtcbin-mdns.h"
++
+ void
+ _add_ice_stream_item (GstWebRTCBin * webrtc, guint session_id,
+     GstWebRTCICEStream * stream)
+@@ -907,6 +909,7 @@
+   GST_OBJECT_UNLOCK (webrtc);
+ 
+   PC_LOCK (webrtc);
++  g_object_set_data (G_OBJECT (webrtc), X5_MDNS_STREAMS, NULL);
+   g_main_loop_quit (webrtc->priv->loop);
+   while (webrtc->priv->loop)
+     PC_COND_WAIT (webrtc);
+@@ -4665,7 +4668,7 @@
+   GST_LOG_OBJECT (webrtc, "adding ICE candidate with mline:%u, %s",
+       item->mlineindex, item->candidate);
+ 
+-  gst_webrtc_ice_add_candidate (webrtc->priv->ice, stream, item->candidate);
++  x5_add_remote_candidate (webrtc, stream, item->mlineindex, item->candidate);
+ }
+ 
+ static void
+@@ -4691,7 +4694,7 @@
+       candidate = g_strdup_printf ("a=candidate:%s", attr->value);
+       GST_LOG_OBJECT (webrtc, "adding ICE candidate with mline:%u, %s",
+           mlineindex, candidate);
+-      gst_webrtc_ice_add_candidate (webrtc->priv->ice, stream, candidate);
++      x5_add_remote_candidate (webrtc, stream, mlineindex, candidate);
+       g_free (candidate);
+     }
+   }
+@@ -5829,6 +5832,7 @@
+     } else if (sd->source == SDP_REMOTE && !_media_is_bundle_only (media)) {
+       _get_ice_credentials_from_sdp_media (sd->sdp->sdp, i, &ufrag, &pwd);
+ 
++      x5_mdns_credentials (webrtc, item->stream, ufrag, pwd);
+       gst_webrtc_ice_set_remote_credentials (webrtc->priv->ice,
+           item->stream, ufrag, pwd);
+       g_free (ufrag);

@@ -1,0 +1,13 @@
+[Unit]
+Description=WonderDuck X5 AIC3104 microphone routing
+# 先让 ALSA 恢复音量和混音器状态，再覆盖本板的录音输入路由。
+After=systemd-modules-load.service sound.target alsa-restore.service
+Before=robotd.service wonderduck-prompt-sounds.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aic3104-init.sh --mic2r
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

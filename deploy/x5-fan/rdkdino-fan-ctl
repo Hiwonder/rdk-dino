@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GPIO_NUM=399
+GPIO_DIR="/sys/class/gpio/gpio${GPIO_NUM}"
+FAN_VAL="${GPIO_DIR}/value"
+STATE_DIR="/run/rdkdino-fan-pause"
+
+ensure_gpio() {
+    if [ ! -d "$GPIO_DIR" ]; then
+        echo "$GPIO_NUM" > /sys/class/gpio/export
+        for _ in $(seq 1 20); do
+            [ -e "$FAN_VAL" ] && break
+            sleep 0.05
+        done
+    fi
+    if [ -w "${GPIO_DIR}/direction" ]; then
+        cur_dir="$(cat "${GPIO_DIR}/direction" 2>/dev/null || true)"
+        if [ "$cur_dir" != "out" ]; then
+            echo out > "${GPIO_DIR}/direction"
+        fi
+    fi
+    if [ "$(id -u)" = "0" ]; then
+        chgrp gpio "$FAN_VAL" "${GPIO_DIR}/direction" 2>/dev/null || true
+        chmod 0664 "$FAN_VAL" 2>/dev/null || true
+        mkdir -p "$STATE_DIR" 2>/dev/null || true
+        chown root:gpio "$STATE_DIR" 2>/dev/null || true
+        chmod 0775 "$STATE_DIR" 2>/dev/null || true
+        touch "${STATE_DIR}/lock" 2>/dev/null || true
+        chown root:gpio "${STATE_DIR}/lock" 2>/dev/null || true
+        chmod 0664 "${STATE_DIR}/lock" 2>/dev/null || true
+    fi
+}
+
+case "${1:-status}" in
+    on|1)
+        ensure_gpio
+        echo 1 > "$FAN_VAL"
+        echo "Fan (gpio${GPIO_NUM}): ON (1)"
+        ;;
+    off|0)
+        ensure_gpio
+        echo 0 > "$FAN_VAL"
+        echo "Fan (gpio${GPIO_NUM}): OFF (0)"
+        ;;
+    status)
+        if [ ! -r "$FAN_VAL" ]; then
+            echo "Fan (gpio${GPIO_NUM}): UNEXPORTED"
+            exit 0
+        fi
+        v="$(cat "$FAN_VAL")"
+        if [ "$v" = "1" ]; then
+            echo "Fan (gpio${GPIO_NUM}): ON (1)"
+        else
+            echo "Fan (gpio${GPIO_NUM}): OFF (${v})"
+        fi
+        ;;
+    *)
+        echo "Usage: $(basename "$0") {on|off|status}" >&2
+        exit 1
+        ;;
+esac
