@@ -28,6 +28,7 @@ pub mod producer;
 pub mod relay;
 pub mod route;
 pub mod session;
+pub mod signalling_proxy;
 mod snapshot;
 pub mod stream;
 /// Relay candidates, so a robot behind a router is reachable from a network that cannot punch a

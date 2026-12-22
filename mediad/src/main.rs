@@ -374,6 +374,24 @@ fn main() -> ExitCode {
         // pipeline that fails to build should not take remote access down with it — a robot that
         // appears in its owner's list and cannot stream is still a robot somebody can reach to
         // find out why.
+        // Reserve a loopback port for `webrtcsink`'s internal signalling server and expose a
+        // lightweight WebSocket proxy on `--host:--port` that rewrites browser `.local` mDNS ICE
+        // candidates to each client's real IP address (fixing AP/offline WebRTC without browser flags).
+        let internal_signalling_port = match mediad::signalling_proxy::pick_local_port(args.port) {
+            Ok(port) => port,
+            Err(e) => {
+                tracing::error!(error = %format!("{e:#}"), "mediad cannot start");
+                return ExitCode::FAILURE;
+            }
+        };
+        let public_signalling_port = match u16::try_from(args.port) {
+            Ok(port) => port,
+            Err(_) => {
+                tracing::error!(port = args.port, "invalid signalling port");
+                return ExitCode::FAILURE;
+            }
+        };
+
         if args.no_remote {
             tracing::info!("--no-remote: this robot will not register with the rendezvous service");
         } else {
@@ -393,12 +411,10 @@ fn main() -> ExitCode {
                         )
                     {
                         // The bridge is a *consumer* of the signalling server this same process
-                        // runs, so it has to be told the port `--port` chose rather than assuming
-                        // the default — a robot moved off 8443 would otherwise register happily
-                        // and fail every session.
+                        // runs, so point it directly at `webrtcsink`'s loopback signalling port.
                         tokio::spawn(
                             relay
-                                .with_local_signalling(format!("ws://127.0.0.1:{}", args.port))
+                                .with_local_signalling(format!("ws://127.0.0.1:{internal_signalling_port}"))
                                 .with_video(video_rx.clone())
                                 .run(),
                         );
@@ -438,8 +454,8 @@ fn main() -> ExitCode {
         // in the config file rather than three flags nobody could set. `robotd_params::Quality`
         // says why the three move together.
         let settings = mediad::pipeline::Settings {
-            host: args.host.clone(),
-            port: args.port,
+            host: "127.0.0.1".to_owned(),
+            port: u32::from(internal_signalling_port),
             bitrate: media.bitrate_resolved(),
             congestion_control: media.congestion_control,
             venus_h264: args.venus_h264,
@@ -468,6 +484,23 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
+
+        let signalling_listener = match mediad::signalling_proxy::bind(&args.host, public_signalling_port).await {
+            Ok(listener) => listener,
+            Err(e) => {
+                tracing::error!(error = %format!("{e:#}"), "cannot bind public signalling proxy");
+                return ExitCode::FAILURE;
+            }
+        };
+        tracing::info!(
+            public_addr = %format!("{}:{}", args.host, public_signalling_port),
+            internal_port = internal_signalling_port,
+            "signalling proxy listening (mDNS .local ICE candidate rewrite enabled)"
+        );
+        tokio::spawn(mediad::signalling_proxy::serve(
+            signalling_listener,
+            internal_signalling_port,
+        ));
 
         // A recorder or perception process asks the local Unix socket for one raw frame. It is
         // deliberately not the datachannel: a snapshot is camera-sized, and control has to stay

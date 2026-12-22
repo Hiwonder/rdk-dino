@@ -293,6 +293,13 @@ fn permits(call: &proto::Call) -> bool {
         // These leases are bound to their robotd connection, not a shared transport lane.
         RobotHumanControl(_) | RobotMaintenance(_) | RobotEmergencyRelax => false,
 
+        // Local Studio/maintenance controls not exposed over the WebRTC datachannel.
+        RobotManualSpeed(_)
+        | RobotCalibrateTof(_)
+        | RobotGetTofOffset
+        | RobotSetTofOffset(_)
+        | RobotReboot => false,
+
         // ── refused: this transport does not authenticate ────────────────────
         //
         // Answering would be a lie. §4: there is no gate here — a LAN peer may drive the robot,

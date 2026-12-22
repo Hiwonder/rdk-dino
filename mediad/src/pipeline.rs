@@ -2367,7 +2367,7 @@ fn wire_consumers(
         sink.connect("consumer-removed", false, move |_| {
             // `try_update` rather than `fetch_sub`, so a spurious removal cannot wrap the count
             // around to four billion viewers.
-            let _ = leaving.try_update(
+            let _ = leaving.fetch_update(
                 std::sync::atomic::Ordering::Relaxed,
                 std::sync::atomic::Ordering::Relaxed,
                 |current| Some(current.saturating_sub(1)),
