@@ -23,7 +23,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 
-ROOT = Path('/home/wonderduck/wonderduck')
+ROOT = Path('/home/sunrise/rdkdino')
 DEVICE_COMPATIBLE = Path('/proc/device-tree/compatible')
 UPDATE_SOURCE_CONFIG = Path('/etc/wonderduck/update-source.json')
 STATUS_FILE = '.software-update-status.json'
@@ -40,11 +40,11 @@ RECOVERY_HELPER = '.software-update-recovery'
 BACKUP_FILE = '.software-update-backup.json'
 UPDATE_LOCK = '.software-update.lock'
 ROBOT_SOCKET = '/run/robotd.sock'
-REST_ACTION = 'extensions/wonderduck_studio/console/action-groups/rest.csv'
+REST_ACTION = 'extensions/rdkdino_studio/console/action-groups/rest.csv'
 RECOVERY_HOOK = (
-    "ExecStartPre=+/bin/sh -c 'if test -f /home/wonderduck/wonderduck/.software-update-recovery.json; "
-    "then exec /usr/bin/sudo -n -u wonderduck -- /usr/bin/python3 -B "
-    "/home/wonderduck/wonderduck/.software-update-recovery/update.py --recover-at-start; fi'"
+    "ExecStartPre=+/bin/sh -c 'if test -f /home/sunrise/rdkdino/.software-update-recovery.json; "
+    "then exec /usr/bin/sudo -n -u sunrise -- /usr/bin/python3 -B "
+    "/home/sunrise/rdkdino/.software-update-recovery/update.py --recover-at-start; fi'"
 )
 VERSION_NUMBER = r'(0|[1-9][0-9]*)'
 VERSION = r'\.'.join([VERSION_NUMBER] * 3)
@@ -53,12 +53,12 @@ VERSION_PATTERNS = {
     'develop': re.compile(VERSION + r'-dev\.' + VERSION_NUMBER + r'\.' + VERSION_NUMBER),
 }
 SOURCES = {
-    '1': ('GitHub', 'https://github.com/Hiwonder/wonderduck.git',
-          'https://api.github.com/repos/Hiwonder/wonderduck/releases/latest',
-          'https://github.com/Hiwonder/wonderduck/releases/download'),
-    '2': ('Gitee', 'https://gitee.com/hiwonder_official/wonderduck.git',
-          'https://gitee.com/api/v5/repos/hiwonder_official/wonderduck/releases/latest',
-          'https://gitee.com/hiwonder_official/wonderduck/releases/download'),
+    '1': ('GitHub', 'https://github.com/Hiwonder/rdkdino.git',
+          'https://api.github.com/repos/Hiwonder/rdkdino/releases/latest',
+          'https://github.com/Hiwonder/rdkdino/releases/download'),
+    '2': ('Gitee', 'https://gitee.com/hiwonder_official/rdkdino.git',
+          'https://gitee.com/api/v5/repos/hiwonder_official/rdkdino/releases/latest',
+          'https://gitee.com/hiwonder_official/rdkdino/releases/download'),
 }
 TEXT = {
     'zh': {
@@ -378,34 +378,8 @@ def release_order(version):
 
 
 def configured_internal_source():
-    """Return the explicitly enabled intranet release source, if any."""
-    try:
-        with UPDATE_SOURCE_CONFIG.open('rb') as stream:
-            raw = stream.read(4097)
-    except FileNotFoundError:
-        return None
-    except OSError as error:
-        raise ValueError('内网更新配置无效') from error
-    try:
-        if len(raw) > 4096:
-            raise ValueError()
-        config = json.loads(raw.decode('utf-8'))
-        if not isinstance(config, dict) or set(config) != {'source', 'repository'} or config['source'] != 'internal':
-            raise ValueError()
-        repository = config['repository']
-        if not isinstance(repository, str):
-            raise ValueError()
-        url = urlsplit(repository)
-        path = re.fullmatch(r'/([A-Za-z0-9_-][A-Za-z0-9_.-]*)/wonderduck\.git', url.path)
-        if (url.scheme not in ('http', 'https') or not url.hostname or url.username is not None or url.password is not None
-                or url.query or url.fragment or not path or url.port == 0
-                or any(char.isspace() for char in repository)):
-            raise ValueError()
-        host = '{}://{}'.format(url.scheme, url.netloc)
-        api = host + '/api/v1/repos/' + path.group(1) + '/wonderduck/releases/latest'
-        return ('Internal', repository, api, repository[:-4] + '/releases/download')
-    except (UnicodeError, ValueError, TypeError, KeyError) as error:
-        raise ValueError('内网更新配置无效') from error
+    """Intranet source disabled for RDK X5 (GitHub and Gitee only)."""
+    return None
 
 
 def source_details(source, channel):
@@ -543,8 +517,8 @@ def require_release_board():
         compatible = DEVICE_COMPATIBLE.read_bytes()
     except OSError as error:
         raise ValueError('无法从设备树确认板型') from error
-    if b'rockchip,rk3566' not in compatible.split(b'\0'):
-        raise ValueError('运行包仅支持 RK3566 设备')
+    if b'D-Robotics, x5' not in compatible.split(b'\0'):
+        raise ValueError('运行包仅支持 RDK X5 设备')
 
 
 def verify_offline(runtime, packages, destination=None):
@@ -738,7 +712,7 @@ def validate_checkpoint_path(runtime, path):
 
 
 def create_checkpoint(runtime, archive):
-    studio = ROOT / 'extensions/wonderduck_studio'
+    studio = ROOT / 'extensions/rdkdino_studio'
     worktrees = []
     for repo in (ROOT, studio):
         revision = git_setting(repo, 'rev-parse', '--verify', 'HEAD^{commit}')
@@ -747,7 +721,7 @@ def create_checkpoint(runtime, archive):
         worktrees.append((repo, revision, git_setting(repo, 'symbolic-ref', '--quiet', '--short', 'HEAD'),
                           git_setting(repo, 'config', '--local', '--get', 'remote.origin.url')))
     submodule_url = git_setting(ROOT, 'config', '--local', '--get',
-                                'submodule.extensions/wonderduck_studio.url')
+                                'submodule.extensions/rdkdino_studio.url')
     paths = checkpoint_paths(runtime)
     for path in paths:
         validate_checkpoint_path(runtime, path)
@@ -778,7 +752,7 @@ def restore_checkpoint(runtime, archive, checkpoint, restore_runtime, *, boot=Fa
         if git_setting(repo, 'rev-parse', 'HEAD') != revision:
             raise ValueError('未能恢复更新前的源码版本：' + str(repo))
         restore_git_setting(repo, 'remote.origin.url', origin)
-    restore_git_setting(ROOT, 'submodule.extensions/wonderduck_studio.url', submodule_url)
+    restore_git_setting(ROOT, 'submodule.extensions/rdkdino_studio.url', submodule_url)
     if not restore_runtime:
         return
     for path in paths:
@@ -866,7 +840,7 @@ def recovery_checkpoint(runtime, record):
     if stage.is_symlink() or archive.is_symlink() or not archive.is_file():
         raise ValueError('没有找到软件更新恢复文件')
     worktrees = [(Path(repo), revision, branch, origin) for repo, revision, branch, origin in record['worktrees']]
-    if [item[0] for item in worktrees] != [ROOT, ROOT / 'extensions/wonderduck_studio']:
+    if [item[0] for item in worktrees] != [ROOT, ROOT / 'extensions/rdkdino_studio']:
         raise ValueError('软件更新恢复仓库无效')
     if any(not re.fullmatch(r'[0-9a-f]{40}', revision) for _, revision, _, _ in worktrees):
         raise ValueError('软件更新恢复版本无效')
@@ -911,7 +885,7 @@ def write_backup(record):
 
 
 def previous_version():
-    sys.path.insert(0, str(ROOT / 'extensions/wonderduck_studio/console'))
+    sys.path.insert(0, str(ROOT / 'extensions/rdkdino_studio/console'))
     try:
         from app.system.runtime_config import software_version
     except ImportError:
@@ -1013,7 +987,7 @@ def installation_lease(runtime, socket_path):
             runtime.check_processes()
             yield
         return
-    sys.path.insert(0, str(ROOT / 'extensions/wonderduck_studio/console'))
+    sys.path.insert(0, str(ROOT / 'extensions/rdkdino_studio/console'))
     try:
         from app.robot.studio import MaintenanceLease
         from app.robot.workspace_rest import ensure_rest, rest_status
@@ -1107,7 +1081,7 @@ def wait_robot_ready(expected_revision=None, studio_port=8090, socket_path=ROBOT
 
 
 def check_worktrees(text):
-    for path, label in ((ROOT, 'WonderDuck'), (ROOT / 'extensions/wonderduck_studio', 'WonderDuck Studio')):
+    for path, label in ((ROOT, 'WonderDuck'), (ROOT / 'extensions/rdkdino_studio', 'WonderDuck Studio')):
         if path != ROOT and not (path / '.git').exists():
             continue
         status = command(['git', '-C', str(path), 'status', '--porcelain=v1',
@@ -1217,7 +1191,7 @@ def install_release(runtime, source, version, text, channel, unattended, job_id=
                 command(['git', 'fetch', '--no-tags', '--no-recurse-submodules', 'origin', 'refs/tags/v' + version], timeout=90)
                 command(['git', 'merge-base', '--is-ancestor', 'FETCH_HEAD', 'refs/remotes/origin/' + channel], timeout=10)
             revision = git_setting(ROOT, 'rev-parse', 'FETCH_HEAD^{commit}')
-            studio_revision = git_setting(ROOT, 'rev-parse', revision + ':extensions/wonderduck_studio')
+            studio_revision = git_setting(ROOT, 'rev-parse', revision + ':extensions/rdkdino_studio')
             if (revision, studio_revision) != (release['source_revision'], release['studio_revision']):
                 raise ValueError('发布标签与签名清单的源码版本不一致')
             if not offline and source[0] == 'Internal':

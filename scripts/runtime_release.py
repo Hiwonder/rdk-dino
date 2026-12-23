@@ -24,14 +24,14 @@ from urllib.request import Request, url2pathname, urlopen
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BASE = 'https://github.com/Hiwonder/wonderduck/releases/download'
-MAIN_URL = 'https://github.com/Hiwonder/wonderduck.git'
-GITEE_BASE = 'https://gitee.com/hiwonder_official/wonderduck/releases/download'
-GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/wonderduck.git'
+DEFAULT_BASE = 'https://github.com/Hiwonder/rdkdino/releases/download'
+MAIN_URL = 'https://github.com/Hiwonder/rdkdino.git'
+GITEE_BASE = 'https://gitee.com/hiwonder_official/rdkdino/releases/download'
+GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/rdkdino.git'
 PUBLIC_KEY = Path('deploy/system/runtime-release.pub')
 DEVICE_VERSION = Path('/etc/robot/device-version.json')
 ROBOT_LOCK = Path('/run/robotd.sock.lock')
-SYSTEMD_ROOT = Path('/home/wonderduck/wonderduck')
+SYSTEMD_ROOT = Path('/home/sunrise/rdkdino')
 MOUNT_INFO = Path('/proc/self/mountinfo')
 SYSTEMD_SOURCE = Path('deploy/systemd/robotd.service.d/source.conf')
 SYSTEMD_DROPIN = Path('/etc/systemd/system/robotd.service.d/source.conf')
@@ -39,8 +39,8 @@ PADD_SOURCE = Path('deploy/systemd/padd.service.d/source.conf')
 PADD_DROPIN = Path('/etc/systemd/system/padd.service.d/source.conf')
 WEBPADD_SOURCE = Path('deploy/systemd/webpadd.service.d/recording.conf')
 WEBPADD_DROPIN = Path('/etc/systemd/system/webpadd.service.d/recording.conf')
-PROMPT_SERVICE_SOURCE = Path('deploy/systemd/wonderduck-prompt-sounds.service')
-PROMPT_SERVICE_TARGET = Path('/etc/systemd/system/wonderduck-prompt-sounds.service')
+PROMPT_SERVICE_SOURCE = Path('deploy/systemd/rdkdino-prompt-sounds.service')
+PROMPT_SERVICE_TARGET = Path('/etc/systemd/system/rdkdino-prompt-sounds.service')
 LOGIN_HELP_SOURCE = Path('deploy/system/10-help-text')
 LOGIN_HELP_TARGET = Path('/etc/update-motd.d/10-help-text')
 LOGIN_HEADER_SOURCE = Path('deploy/system/00-header')
@@ -64,28 +64,24 @@ MAX_ARCHIVE = 1024 * 1024 * 1024
 ROBOTD = 'target/release/robotd'
 PADD = 'target/release/padd'
 WEBPADD = 'target/release/webpadd'
-STUDIO_WEB = 'extensions/wonderduck_studio/console/web/build'
+MEDIAD = 'target/release/mediad'
+STUDIO_WEB = 'extensions/rdkdino_studio/console/web/build'
 MEDIA_ROOT = 'media-runtime-candidate'
 ONNX_RUNTIME = 'onnxruntime-linux-aarch64-1.28.0'
-OBJECT_MODEL = 'models/object-detection.rknn'
-RKNN_RUNTIME = 'models/librknnrt.so'
-SOUND_FILES = ('startup.wav', 'low_battery.wav') + tuple('duck%d.wav' % i for i in range(1, 17))
+OBJECT_MODEL = 'models/yolo26n_detect_bayese_640x640_nv12.bin'
+SOUND_FILES = ('startup.wav', 'low_battery.wav') + tuple('dino%d.wav' % i for i in range(1, 17))
 SOUND_COMPONENTS = tuple('target/prompt-sounds/' + name for name in SOUND_FILES)
-COMPONENTS = (ROBOTD, PADD, WEBPADD, STUDIO_WEB, MEDIA_ROOT, ONNX_RUNTIME, OBJECT_MODEL, RKNN_RUNTIME) + SOUND_COMPONENTS
-DIRECTORIES = frozenset((STUDIO_WEB, MEDIA_ROOT, ONNX_RUNTIME))
-MEDIA_COMPONENTS = tuple('media-runtime-candidate/' + name for name in
-                         ('bin', 'lib', 'libexec', 'run'))
-REPLACEABLE_DIRECTORIES = frozenset((STUDIO_WEB, ONNX_RUNTIME) + MEDIA_COMPONENTS[:3])
+COMPONENTS = (ROBOTD, PADD, WEBPADD, MEDIAD, STUDIO_WEB, ONNX_RUNTIME, OBJECT_MODEL) + SOUND_COMPONENTS
+DIRECTORIES = frozenset((STUDIO_WEB, ONNX_RUNTIME))
+REPLACEABLE_DIRECTORIES = frozenset((STUDIO_WEB, ONNX_RUNTIME))
 OBSOLETE_MEDIA_METADATA = ('BUILD.json', 'SHA256SUMS')
-# Camera caches and lock files are device state, not package contents.
 # Install the web entry last, after its backend and other resources.
-INSTALL_COMPONENTS = (ROBOTD, PADD, WEBPADD) + MEDIA_COMPONENTS + (ONNX_RUNTIME, OBJECT_MODEL, RKNN_RUNTIME) + SOUND_COMPONENTS + (STUDIO_WEB,)
-# Only the managed RKNN runtime library may be replaced inside models/.
+INSTALL_COMPONENTS = (ROBOTD, PADD, WEBPADD, MEDIAD, ONNX_RUNTIME, OBJECT_MODEL) + SOUND_COMPONENTS + (STUDIO_WEB,)
 PRIVILEGED_REPLACE_COMPONENTS = frozenset(
-    (ROBOTD, PADD, WEBPADD) + MEDIA_COMPONENTS + (ONNX_RUNTIME, RKNN_RUNTIME) + SOUND_COMPONENTS
+    (ROBOTD, PADD, WEBPADD, MEDIAD, ONNX_RUNTIME) + SOUND_COMPONENTS
     + (STUDIO_WEB, CAMERA_LAUNCHER.as_posix()))
-PRIVILEGED_NEW_PARENTS = frozenset(('target/release', 'target/prompt-sounds', MEDIA_ROOT,
-                                    'extensions/wonderduck_studio/console/web'))
+PRIVILEGED_NEW_PARENTS = frozenset(('target/release', 'target/prompt-sounds',
+                                    'extensions/rdkdino_studio/console/web'))
 OBSOLETE_DEBUG_FILES = ('target/debug/webpadd', 'target/debug/padd')
 PRIVILEGED_OBSOLETE_FILES = frozenset(
     tuple(MEDIA_ROOT + '/' + name for name in OBSOLETE_MEDIA_METADATA) + OBSOLETE_DEBUG_FILES)
@@ -125,18 +121,13 @@ def git(repo, *args):
 
 
 def official_source(remote, allow_internal=False):
+    del allow_internal
     for name, repository, base in (('github', MAIN_URL, DEFAULT_BASE),
                                    ('gitee', GITEE_MAIN_URL, GITEE_BASE)):
         addresses = {repository, repository[:-4]} if repository.endswith('.git') else {repository}
         if remote in addresses:
             return name, base
-    if allow_internal and remote == os.environ.get('WONDERDUCK_INTERNAL_RELEASE_REPO'):
-        url = urlsplit(remote)
-        if (url.scheme in ('http', 'https') and url.hostname and not url.username
-                and not url.password and not url.query and not url.fragment
-                and url.path.endswith('/wonderduck.git')):
-            return 'internal', remote[:-4] + '/releases/download'
-    raise ValueError('WonderDuck 仓库地址无效')
+    raise ValueError('RDKDino 仓库地址无效')
 
 
 def release_download_base(repo, override=None):
@@ -165,13 +156,13 @@ def require_main_release(repo, revision):
 
 
 def revisions(repo):
-    studio = repo / 'extensions/wonderduck_studio'
+    studio = repo / 'extensions/rdkdino_studio'
     for directory in (repo, studio):
         if git(directory, 'status', '--porcelain', '--untracked-files=no'):
             raise ValueError('源码仓库存在未提交的修改：' + str(directory))
     main_revision = git(repo, 'rev-parse', 'HEAD')
     studio_revision = git(studio, 'rev-parse', 'HEAD')
-    if studio_revision != git(repo, 'rev-parse', 'HEAD:extensions/wonderduck_studio'):
+    if studio_revision != git(repo, 'rev-parse', 'HEAD:extensions/rdkdino_studio'):
         raise ValueError('Studio 子模块版本与主仓库记录不一致')
     return main_revision, studio_revision
 
@@ -230,47 +221,34 @@ def package(args):
     key = args.signing_key.resolve()
     if not key.is_file():
         raise ValueError('找不到发布签名私钥')
-    for binary in ('robotd', 'padd', 'webpadd'):
+    for binary in ('robotd', 'padd', 'webpadd', 'mediad'):
         path = binary_dir / binary
         require_arm64(path)
-        if main_revision.encode('ascii') not in path.read_bytes():
+        if binary != 'mediad' and main_revision.encode('ascii') not in path.read_bytes():
             raise ValueError('程序未嵌入当前源码版本，请重新构建：' + str(path))
     require_studio_web(web)
     sounds_source = root / 'assets/prompt-sounds'
-    for file in (assets / 'models/object-detection.rknn',
-                 assets / 'models/librknnrt.so',
+    for file in (assets / OBJECT_MODEL,
                  assets / 'onnxruntime-linux-aarch64-1.28.0/lib/libonnxruntime.so.1.28.0',
-                 root / MEDIA_RUN_SOURCE,
                  *(sounds_source / name for name in SOUND_FILES)):
         if not file.is_file():
             raise ValueError('缺少运行资源：' + str(file))
-    require_arm64(assets / 'models/librknnrt.so')
     require_arm64(assets / 'onnxruntime-linux-aarch64-1.28.0/lib/libonnxruntime.so.1.28.0')
-    require_arm64(assets / 'media-runtime-candidate/bin/mediad')
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix='runtime-release-') as folder:
         payload = Path(folder) / 'payload'
-        for binary in ('robotd', 'padd', 'webpadd'):
+        for binary in ('robotd', 'padd', 'webpadd', 'mediad'):
             destination = payload / 'target/release' / binary
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(binary_dir / binary, destination)
         destination = payload / STUDIO_WEB
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(web, destination, symlinks=True)
-        media_source = assets / 'media-runtime-candidate'
-        media_dest = payload / 'media-runtime-candidate'
-        media_dest.mkdir()
-        (media_dest / 'bin').mkdir()
-        shutil.copy2(media_source / 'bin/mediad', media_dest / 'bin/mediad')
-        for name in ('lib', 'libexec'):
-            shutil.copytree(media_source / name, media_dest / name, symlinks=True)
-        shutil.copy2(root / MEDIA_RUN_SOURCE, media_dest / 'run')
         shutil.copytree(assets / 'onnxruntime-linux-aarch64-1.28.0',
                         payload / 'onnxruntime-linux-aarch64-1.28.0', symlinks=True)
         (payload / 'models').mkdir()
-        for name in ('object-detection.rknn', 'librknnrt.so'):
-            shutil.copy2(assets / 'models' / name, payload / 'models' / name)
+        shutil.copy2(assets / OBJECT_MODEL, payload / OBJECT_MODEL)
         sounds = payload / 'target/prompt-sounds'
         sounds.mkdir(parents=True, exist_ok=True)
         for name in SOUND_FILES:
@@ -1079,7 +1057,7 @@ def write_system_file(target, content, mode):
         'from pathlib import Path\n'
         'target=Path(sys.argv[1]); parent=target.parent\n'
         'names=("source.conf","recording.conf","skip-mounted.conf","robot-bluetooth-auto-trust.py",'
-        '"bluetooth_sixaxis.py","usbmount-if-needed","wonderduck-prompt-sounds.service",'
+        '"bluetooth_sixaxis.py","usbmount-if-needed","rdkdino-prompt-sounds.service","wonderduck-prompt-sounds.service",'
         '"10-help-text","00-header")\n'
         'if not target.is_absolute() or target.name not in names: sys.exit(2)\n'
         'if any(p.is_symlink() for p in target.parents): sys.exit(2)\n'

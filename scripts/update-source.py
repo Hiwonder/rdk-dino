@@ -12,11 +12,11 @@ import tempfile
 from urllib.parse import urlsplit
 
 
-STUDIO = 'extensions/wonderduck_studio'
-MAIN_URL = 'https://github.com/Hiwonder/wonderduck.git'
-STUDIO_URL = 'https://github.com/Hiwonder/wonderduck_studio.git'
-GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/wonderduck.git'
-GITEE_STUDIO_URL = 'https://gitee.com/hiwonder_official/wonderduck_studio.git'
+STUDIO = 'extensions/rdkdino_studio'
+MAIN_URL = 'https://github.com/Hiwonder/rdkdino.git'
+STUDIO_URL = 'https://github.com/Hiwonder/rdkdino_studio.git'
+GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/rdkdino.git'
+GITEE_STUDIO_URL = 'https://gitee.com/hiwonder_official/rdkdino_studio.git'
 MAIN_DATA = (
     'model-current', 'model-defaults', 'model-history', 'models', 'policies',
     'calibrations', 'records', 'actions', 'action-groups', 'exports',
@@ -46,24 +46,19 @@ def output(repo, *arguments):
 
 
 def official_source(remote, allow_internal=False):
+    del allow_internal
     for name, main, studio in (('github', MAIN_URL, STUDIO_URL),
                                ('gitee', GITEE_MAIN_URL, GITEE_STUDIO_URL)):
         addresses = {main, main[:-4]} if main.endswith('.git') else {main}
         if remote in addresses:
             return name, main, studio
-    if allow_internal and remote == os.environ.get('WONDERDUCK_INTERNAL_RELEASE_REPO'):
-        url = urlsplit(remote)
-        if (url.scheme in ('http', 'https') and url.hostname and not url.username
-                and not url.password and not url.query and not url.fragment
-                and url.path.endswith('/wonderduck.git')):
-            return 'internal', remote, remote[:-4] + '_studio.git'
-    raise ValueError('WonderDuck 仓库地址无效')
+    raise ValueError('RDKDino 仓库地址无效')
 
 
 def protected(name, studio):
     parts = STUDIO_DATA if studio else MAIN_DATA
     return (any(name == part or name.startswith(part + '/') for part in parts)
-            or name.lower().endswith(('.onnx', '.rknn')))
+            or name.lower().endswith(('.onnx', '.rknn', '.bin')))
 
 
 def tree(repo, revision, studio=False):
