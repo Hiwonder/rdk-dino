@@ -1,0 +1,30 @@
+{
+  "hardware_version": "1.0.0",
+  "image_version": "1.0.0",
+  "models": {
+    "walk": {
+      "version": "1.0.0",
+      "sha256": "b3e3d59a9579456fe61fbe27502dcaec1354c4105f7d3d97a4eae7bf691aa9f4"
+    },
+    "stand": {
+      "version": "1.0.0",
+      "sha256": "f929c6893cd4c8674607c7ad3edec3280746ef1d017017f0763d115cb384f1b1"
+    },
+    "sitstand": {
+      "version": "1.0.0",
+      "sha256": "e65bd2582d1db58b305f4c9474896537818bda5c4b561e5757254e1b2a32dcfc"
+    },
+    "ground_pick": {
+      "version": "1.0.0",
+      "sha256": "ea4a2f88f19fb55e56b06a08b01b835a6fd42be3248df81b789613113ed5e079"
+    },
+    "kick_left": {
+      "version": "1.0.0",
+      "sha256": "2d0ba9122feccd3a5fc05518f9fe1b6f9f7229352f91e8aebeff09daddcc492b"
+    },
+    "kick_right": {
+      "version": "1.0.0",
+      "sha256": "184cffe8bc388065a715b4fd3c66222d2ff25a6106daf05229dd8086a88d75de"
+    }
+  }
+}
