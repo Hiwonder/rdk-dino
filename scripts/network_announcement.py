@@ -18,9 +18,9 @@ import wave
 
 ROOT = Path(__file__).resolve().parent.parent
 CLIPS = ROOT / "assets/prompt-sounds/network"
-SOCKET = Path("/run/rdkdino-network-speech.sock")
-MARKER = Path("/run/rdkdino-network-speech.played")
-SETTINGS = ROOT.parent / ".config/rdkdino-studio/network-announcement.json"
+SOCKET = Path("/run/rdk-dino-network-speech.sock")
+MARKER = Path("/run/rdk-dino-network-speech.played")
+SETTINGS = ROOT.parent / ".config/rdk-dino-studio/network-announcement.json"
 LANGUAGE = SETTINGS.with_name("language.json")
 BOOT_ID_PATH = Path("/proc/sys/kernel/random/boot_id")
 INTERFACE = "wlan0"

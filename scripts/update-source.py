@@ -12,11 +12,11 @@ import tempfile
 from urllib.parse import urlsplit
 
 
-STUDIO = 'extensions/rdkdino_studio'
-MAIN_URL = 'https://github.com/Hiwonder/rdkdino.git'
-STUDIO_URL = 'https://github.com/Hiwonder/rdkdino_studio.git'
-GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/rdkdino.git'
-GITEE_STUDIO_URL = 'https://gitee.com/hiwonder_official/rdkdino_studio.git'
+STUDIO = 'extensions/rdk-dino_studio'
+MAIN_URL = 'https://github.com/Hiwonder/rdk-dino.git'
+STUDIO_URL = 'https://github.com/Hiwonder/rdk-dino_studio.git'
+GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/rdk-dino.git'
+GITEE_STUDIO_URL = 'https://gitee.com/hiwonder_official/rdk-dino_studio.git'
 MAIN_DATA = (
     'model-current', 'model-defaults', 'model-history', 'models', 'policies',
     'calibrations', 'records', 'actions', 'action-groups', 'exports',
@@ -52,7 +52,7 @@ def official_source(remote, allow_internal=False):
         addresses = {main, main[:-4]} if main.endswith('.git') else {main}
         if remote in addresses:
             return name, main, studio
-    raise ValueError('RDKDino 仓库地址无效')
+    raise ValueError('RDK-Dino 仓库地址无效')
 
 
 def protected(name, studio):

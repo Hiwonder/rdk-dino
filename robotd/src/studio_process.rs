@@ -10,6 +10,8 @@ pub struct StudioProcess { child: Child }
 
 pub(crate) fn script_path(executable: &Path) -> Option<PathBuf> {
     let environment = executable.parent()?.parent()?.parent()?;
+    let rdk_dino = environment.join("extensions/rdk-dino_studio/console/server.py");
+    if rdk_dino.is_file() { return Some(rdk_dino); }
     let dino = environment.join("extensions/rdkdino_studio/console/server.py");
     if dino.is_file() { return Some(dino); }
     Some(environment.join("extensions/wonderduck_studio/console/server.py"))

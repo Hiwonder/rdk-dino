@@ -24,14 +24,14 @@ from urllib.request import Request, url2pathname, urlopen
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BASE = 'https://github.com/Hiwonder/rdkdino/releases/download'
-MAIN_URL = 'https://github.com/Hiwonder/rdkdino.git'
-GITEE_BASE = 'https://gitee.com/hiwonder_official/rdkdino/releases/download'
-GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/rdkdino.git'
+DEFAULT_BASE = 'https://github.com/Hiwonder/rdk-dino/releases/download'
+MAIN_URL = 'https://github.com/Hiwonder/rdk-dino.git'
+GITEE_BASE = 'https://gitee.com/hiwonder_official/rdk-dino/releases/download'
+GITEE_MAIN_URL = 'https://gitee.com/hiwonder_official/rdk-dino.git'
 PUBLIC_KEY = Path('deploy/system/runtime-release.pub')
 DEVICE_VERSION = Path('/etc/robot/device-version.json')
 ROBOT_LOCK = Path('/run/robotd.sock.lock')
-SYSTEMD_ROOT = Path('/home/sunrise/rdkdino')
+SYSTEMD_ROOT = Path('/home/sunrise/rdk-dino')
 MOUNT_INFO = Path('/proc/self/mountinfo')
 SYSTEMD_SOURCE = Path('deploy/systemd/robotd.service.d/source.conf')
 SYSTEMD_DROPIN = Path('/etc/systemd/system/robotd.service.d/source.conf')
@@ -39,8 +39,8 @@ PADD_SOURCE = Path('deploy/systemd/padd.service.d/source.conf')
 PADD_DROPIN = Path('/etc/systemd/system/padd.service.d/source.conf')
 WEBPADD_SOURCE = Path('deploy/systemd/webpadd.service.d/recording.conf')
 WEBPADD_DROPIN = Path('/etc/systemd/system/webpadd.service.d/recording.conf')
-PROMPT_SERVICE_SOURCE = Path('deploy/systemd/rdkdino-prompt-sounds.service')
-PROMPT_SERVICE_TARGET = Path('/etc/systemd/system/rdkdino-prompt-sounds.service')
+PROMPT_SERVICE_SOURCE = Path('deploy/systemd/rdk-dino-prompt-sounds.service')
+PROMPT_SERVICE_TARGET = Path('/etc/systemd/system/rdk-dino-prompt-sounds.service')
 LOGIN_HELP_SOURCE = Path('deploy/system/10-help-text')
 LOGIN_HELP_TARGET = Path('/etc/update-motd.d/10-help-text')
 LOGIN_HEADER_SOURCE = Path('deploy/system/00-header')
@@ -65,7 +65,7 @@ ROBOTD = 'target/release/robotd'
 PADD = 'target/release/padd'
 WEBPADD = 'target/release/webpadd'
 MEDIAD = 'target/release/mediad'
-STUDIO_WEB = 'extensions/rdkdino_studio/console/web/build'
+STUDIO_WEB = 'extensions/rdk-dino_studio/console/web/build'
 MEDIA_ROOT = 'media-runtime-candidate'
 ONNX_RUNTIME = 'onnxruntime-linux-aarch64-1.28.0'
 OBJECT_MODEL = 'models/yolo26n_detect_bayese_640x640_nv12.bin'
@@ -81,7 +81,7 @@ PRIVILEGED_REPLACE_COMPONENTS = frozenset(
     (ROBOTD, PADD, WEBPADD, MEDIAD, ONNX_RUNTIME) + SOUND_COMPONENTS
     + (STUDIO_WEB, CAMERA_LAUNCHER.as_posix()))
 PRIVILEGED_NEW_PARENTS = frozenset(('target/release', 'target/prompt-sounds',
-                                    'extensions/rdkdino_studio/console/web'))
+                                    'extensions/rdk-dino_studio/console/web'))
 OBSOLETE_DEBUG_FILES = ('target/debug/webpadd', 'target/debug/padd')
 PRIVILEGED_OBSOLETE_FILES = frozenset(
     tuple(MEDIA_ROOT + '/' + name for name in OBSOLETE_MEDIA_METADATA) + OBSOLETE_DEBUG_FILES)
@@ -127,7 +127,7 @@ def official_source(remote, allow_internal=False):
         addresses = {repository, repository[:-4]} if repository.endswith('.git') else {repository}
         if remote in addresses:
             return name, base
-    raise ValueError('RDKDino 仓库地址无效')
+    raise ValueError('RDK-Dino 仓库地址无效')
 
 
 def release_download_base(repo, override=None):
@@ -156,13 +156,13 @@ def require_main_release(repo, revision):
 
 
 def revisions(repo):
-    studio = repo / 'extensions/rdkdino_studio'
+    studio = repo / 'extensions/rdk-dino_studio'
     for directory in (repo, studio):
         if git(directory, 'status', '--porcelain', '--untracked-files=no'):
             raise ValueError('源码仓库存在未提交的修改：' + str(directory))
     main_revision = git(repo, 'rev-parse', 'HEAD')
     studio_revision = git(studio, 'rev-parse', 'HEAD')
-    if studio_revision != git(repo, 'rev-parse', 'HEAD:extensions/rdkdino_studio'):
+    if studio_revision != git(repo, 'rev-parse', 'HEAD:extensions/rdk-dino_studio'):
         raise ValueError('Studio 子模块版本与主仓库记录不一致')
     return main_revision, studio_revision
 
@@ -1057,7 +1057,7 @@ def write_system_file(target, content, mode):
         'from pathlib import Path\n'
         'target=Path(sys.argv[1]); parent=target.parent\n'
         'names=("source.conf","recording.conf","skip-mounted.conf","robot-bluetooth-auto-trust.py",'
-        '"bluetooth_sixaxis.py","usbmount-if-needed","rdkdino-prompt-sounds.service","wonderduck-prompt-sounds.service",'
+        '"bluetooth_sixaxis.py","usbmount-if-needed","rdk-dino-prompt-sounds.service","rdkdino-prompt-sounds.service","wonderduck-prompt-sounds.service",'
         '"10-help-text","00-header")\n'
         'if not target.is_absolute() or target.name not in names: sys.exit(2)\n'
         'if any(p.is_symlink() for p in target.parents): sys.exit(2)\n'

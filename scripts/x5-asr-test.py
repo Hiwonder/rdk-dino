@@ -17,8 +17,8 @@ import numpy as np
 from scipy.signal import butter, lfilter, lfilter_zi, resample_poly
 import sherpa_onnx
 
-DEFAULT_MODEL_DIR = "/home/sunrise/rdkdino/target/sherpa-models/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23"
-DEFAULT_RECORD_DIR = "/home/sunrise/rdkdino/records/audio/system-test"
+DEFAULT_MODEL_DIR = "/home/sunrise/rdk-dino/target/sherpa-models/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23"
+DEFAULT_RECORD_DIR = "/home/sunrise/rdk-dino/records/audio/system-test"
 DEFAULT_DEVICE = "plughw:aic3104,0"
 DENOISE_AF = "highpass=f=150,lowpass=f=7000,arnndn=m=/usr/local/share/rnnoise/sh.rnnn,afftdn=nr=12:nf=-35"
 TARGET_SR = 16000

@@ -1,12 +1,13 @@
 [Unit]
-Description=WonderDuck startup and low-battery sounds
+Description=RDK-Dino startup and low-battery sounds
 After=local-fs.target sound.target alsa-restore.service aic3104-init.service
 
 [Service]
 Type=simple
 User=root
 Group=robot
-ExecStart=/usr/bin/python3 /home/wonderduck/wonderduck/scripts/prompt-sounds.py
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /home/sunrise/rdk-dino/scripts/prompt-sounds.py
 Restart=on-failure
 RestartSec=2s
 StandardOutput=journal
