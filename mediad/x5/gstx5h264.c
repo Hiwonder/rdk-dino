@@ -6,6 +6,7 @@
 #define PACKAGE "wonderduck"
 #define DEFAULT_BITRATE 800
 #define MAX_BITRATE 700000
+#define CAP_BITRATE 8000
 #define VPU_TIMEOUT_MS 250
 
 GST_DEBUG_CATEGORY_STATIC(x5_h264_debug);
@@ -42,10 +43,12 @@ enum { PROP_0, PROP_BITRATE };
 static void x5_h264_set_property(GObject *object, guint prop_id, const GValue *value,
                                  GParamSpec *spec) {
     X5H264Enc *enc = (X5H264Enc *)object;
-    if (prop_id == PROP_BITRATE)
-        g_atomic_int_set(&enc->bitrate, (gint)g_value_get_uint(value));
-    else
+    if (prop_id == PROP_BITRATE) {
+        guint requested = g_value_get_uint(value);
+        g_atomic_int_set(&enc->bitrate, (gint)MIN(requested, CAP_BITRATE));
+    } else {
         G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, spec);
+    }
 }
 
 /* 启动后返回 SDK 已接受的码率，拥塞控制据此估算当前开销。 */

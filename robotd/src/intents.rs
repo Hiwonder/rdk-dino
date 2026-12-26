@@ -769,8 +769,12 @@ impl Intents {
         if head.return_home {
             return;
         }
-        if head.target.raw_position.is_some() && self.now_us().saturating_sub(head.at_us) <= 250_000 {
-            self.head.store(Arc::new(HeadIntent { hold: true, ..head }));
+        if head.target.raw_position.is_some()
+            && (head.hold || self.now_us().saturating_sub(head.at_us) <= 250_000)
+        {
+            if !head.hold {
+                self.head.store(Arc::new(HeadIntent { hold: true, ..head }));
+            }
         } else {
             self.clear_head();
         }
