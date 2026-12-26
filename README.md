@@ -1,186 +1,250 @@
-# WonderDuck
+<div align="center">
 
-English | [简体中文](README_zh.md)
+<img src="./docs/media/hero-rdk-dino.jpg" alt="Hiwonder RDK-Dino Open-Source Bipedal Robot Dinosaur" width="100%" />
 
-WonderDuck provides robot control software and [WonderDuck Studio](https://github.com/Hiwonder/wonderduck_studio).
+# RDK-Dino
 
-## Update and deployment
+**Fully Open-Source 15-DOF Bipedal Robot Dinosaur Powered by D-Robotics RDK X5 for Reinforcement Learning & Embodied AI**
 
-Both update methods require a device with the system image installed and configured. Before updating, open **Network → Wi-Fi network** in Studio and connect the robot to a trusted Wi-Fi network with internet access.
+[![License: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/3D%20Models-CC%20BY--NC--SA%204.0-orange.svg)](https://github.com/Hiwonder/rdkdino_rl/blob/main/LICENSE-RDKDINO-MODELS.md)
+[![Rust Runtime](https://img.shields.io/badge/Runtime-Rust%20%2B%20ONNX-000000.svg?logo=rust)](#repository-architecture)
+[![Platform](https://img.shields.io/badge/Hardware-RDK%20X5%20%2B%20AT32-green.svg)](#hardware--visual-showcase)
+[![RL Stack](https://img.shields.io/badge/RL-MuJoCo%20Warp%20%2B%20PPO-FF7A2F.svg)](https://github.com/Hiwonder/rdkdino_rl)
+[![Online Simulator](https://img.shields.io/badge/Browser%20Sim-Try%20Live%20Demo-brightgreen.svg)](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)
 
-### Studio 0.2.0 and later
+[**Try Browser Simulator**](https://wonderrl.hiwonder.com/WonderDuck/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdkdino_rl) · [**Update & Build Guide**](docs/update-and-deployment.md) · [**Community Forum**](https://forum.hiwonder.com/)
 
-In Studio, open **Settings → Software version → Check for updates**. Confirm the version to start the update. Studio shows download progress, installation, and recovery if installation or startup fails.
+**English** | [简体中文](README_zh.md)
 
-### Studio versions earlier than 0.2.0
+</div>
 
-Update from the device terminal. Select **Rest** in Studio, wait for it to finish, then run the following command in the device terminal.
+---
 
-```bash
-python3 <(curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/Hiwonder/wonderduck/main/scripts/update.py) --lang en
+## Product Philosophy
+
+**Unlike closed-source consumer entertainment robots with fixed behaviors, RDK-Dino is a full-stack open-source bipedal robotics platform built for reinforcement learning (RL) and embodied AI research.** Embodied AI and bipedal locomotion shouldn't stay locked behind black-box hardware or prohibitive lab setups. **RDK-Dino** is engineered around one conviction: **ship fully assembled and calibrated out of the box, while open-sourcing the entire software and RL stack — from onboard Rust real-time control and web console to GPU-accelerated MuJoCo Warp training.**
+
+Powered by the **D-Robotics RDK X5 Module (Sunrise 5, 10 TOPS BPU)** paired with an **AT32** real-time co-processor and **15× HX-08LCM coreless magnetic-encoder bus servos**, RDK-Dino bridges high-performance edge AI perception with agile bipedal reinforcement learning. Developers can unbox it in minutes, control built-in RL policies straight from a browser, train custom gaits and skills in `rdkdino_rl`, and hot-swap exported `.onnx` policies onto the physical robot with zero firmware reflashing.
+
+---
+
+## Why RDK-Dino: Key Advantages & Highlights
+
+- **High-Compute Dual-Brain Architecture (RDK X5 + AT32)** — Combines the **D-Robotics RDK X5 Module (Sunrise 5)** octa-core ARM Cortex-A55 Linux computer (`10 TOPS BPU`, hardware H.264 WebRTC streaming, edge AI perception, 50 Hz ONNX policy inference) with a dedicated **AT32** real-time co-processor for deterministic high-frequency serial bus servo polling and IMU synchronization.
+- **[Coreless Magnetic-Encoder Servos](https://www.hiwonder.com/products/hx-08lcm) & Dual-Axis Metal Frame** — Actuated by **15× [HX-08LCM](https://www.hiwonder.com/products/hx-08lcm)** coreless magnetic-encoder serial bus servos (`8 kg·cm` torque, `0.06 s/60°` speed, stainless steel gears, metal servo horns) mounted inside a **dual-axis anodized aluminum alloy load-bearing frame** with anti-slip foot pads — engineered to withstand repeated falls during RL experimentation.
+- **Complete Sim-to-Real Closed Loop** — Train PPO policies across thousands of parallel environments in MuJoCo Warp via **[rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)**, verify them in CPU browser replay, and upload exported `.onnx` policies straight to RDK-Dino via **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** for `50 Hz` onboard inference.
+- **Multimodal Edge Perception & Audio** — Equipped with an `8 MP` wide-angle MIPI CSI camera (`IMX219`, hardware H.264 `960p30` 4:3 low-latency FPV), `VL53L0X` (`TOF200C`, up to `2 m`) laser ranging sensor, `QMI8658` 6-axis IMU, and `TLV320AIC3104` audio codec with microphone & speaker — supporting visual line following, target/person tracking, ToF obstacle avoidance, and interactive voice/dinosaur sound effects.
+- **Zero-Install Web Console & Gamepad Control** — Connect over Wi-Fi and open **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** (`http://<device-ip>:8090`) for live low-latency camera view, virtual joysticks, real-time 3D pose digital twin, servo & IMU calibration, visual action editing, online ONNX model updates, and rollback-safe OTA upgrades — plus Bluetooth PS3 gamepad support.
+- **Ready Out of the Box, Open for Research** — Arrives pre-assembled and factory-calibrated with six ready-to-run RL policies (`walk`, `stand`, `sitstand`, `ground_pick`, `kick_left`, `kick_right`) while keeping every daemon, controller, web console, and RL task open source.
+
+---
+
+## See RDK-Dino in Action
+
+Every movement below runs learned ONNX policies or onboard perception pipelines directly on physical **RDK-Dino** hardware:
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-walking.gif" alt="RDK-Dino Dynamic Bipedal Walking" width="100%" /><br />
+      <b>Dynamic Bipedal Walking</b><br />
+      <sub>50 Hz closed-loop velocity & head-pose tracking</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-self-balancing.gif" alt="RDK-Dino Push Recovery and Self-Balancing" width="100%" /><br />
+      <b>Push Recovery & Self-Balancing</b><br />
+      <sub>Real-time disturbance rejection under external pushes</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-fall-recovery.gif" alt="RDK-Dino Autonomous Fall Recovery" width="100%" /><br />
+      <b>Autonomous Fall Recovery</b><br />
+      <sub>Self-righting from prone, supine, or side falls</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-sit-stand.gif" alt="RDK-Dino Sit-to-Stand Transition" width="100%" /><br />
+      <b>Sit-to-Stand Transition</b><br />
+      <sub>Smooth RL-controlled transitions between seated and standing poses</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-ball-kicking.gif" alt="RDK-Dino Dynamic Ball Kicking" width="100%" /><br />
+      <b>Dynamic Ball Kicking</b><br />
+      <sub>Single-leg dynamic balance with left & right kick policies</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-object-grasping.gif" alt="RDK-Dino Ground Object Pickup" width="100%" /><br />
+      <b>Ground Object Pickup</b><br />
+      <sub>Coordinated squat, jaw grasp & upright recovery</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-obstacle-avoidance.gif" alt="RDK-Dino ToF Obstacle Avoidance" width="100%" /><br />
+      <b>ToF Obstacle Avoidance</b><br />
+      <sub>VL53L0X laser ranging for autonomous obstacle detection & turning</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-line-following.gif" alt="RDK-Dino Visual Line Following" width="100%" /><br />
+      <b>Visual Line Following</b><br />
+      <sub>IMX219 wide-angle vision tracking along curved paths</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Try It Live in Your Browser
+
+Experience built-in bipedal RL policies directly in your browser with zero installation (no GPU required; to validate your newly trained RDK-Dino policies locally, use `rdk_dino_web_replay.py` in **[rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)**):
+
+- **Online Simulator**: https://wonderrl.hiwonder.com/WonderDuck/Simulator/
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
+        <img src="./docs/media/simulator-title-en.jpg" alt="Browser Simulator Start Screen" width="100%" />
+      </a><br />
+      <sub>Online Browser Simulator — Launch Screen</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
+        <img src="./docs/media/simulator-arena-en.jpg" alt="Browser Simulator 3D Arena" width="100%" />
+      </a><br />
+      <sub>Live MuJoCo WASM Physics + 50 Hz ONNX Policy Control</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## RDK-Dino Open-Source Ecosystem
+
+This repository (`Hiwonder/rdk-dino`) is the **onboard robot runtime and control core**. The full RDK-Dino stack is organized across three tightly coupled open-source repositories:
+
+| Component | Repository / Link | Role in Ecosystem | License |
+| :--- | :--- | :--- | :--- |
+| **Onboard Control Runtime** | **[Hiwonder/rdk-dino](https://github.com/Hiwonder/rdk-dino)** *(this repo)* | Rust real-time control daemon (`robotd`), ONNX policy runner, servo bus, IMU, BLE/PS3 gamepad, ToF & X5 WebRTC (`mediad`) | Apache-2.0 |
+| **Web Console (Studio)** | **[Hiwonder/rdk-dino_studio](https://github.com/Hiwonder/rdk-dino_studio)** | Zero-install web console (`:8090`) for motion control, 3D pose telemetry, IMU/servo calibration, action editing & `.onnx` deployment *(git submodule)* | AGPL-3.0 |
+| **RL Training Stack** | **[Hiwonder/rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)** | MuJoCo Warp + `mjlab` + `rsl_rl` PPO training, RDK-Dino MJCF/CAD meshes, BAM actuator model, web replay & ONNX export | Apache-2.0 / CC BY-NC-SA 4.0 |
+| **Online Simulator** | **[wonderrl.hiwonder.com](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)** | Zero-install browser sandbox for quick try-out of built-in policies | — |
+
+```mermaid
+flowchart LR
+    RL["rdkdino_rl<br/>(MuJoCo Warp PPO Training & Web Replay)"] -->|"Export & Upload *.onnx"| Studio["rdk-dino_studio<br/>(Web Console :8090)"]
+    Studio <-->|"JSON-RPC / WebRTC"| Runtime["rdk-dino<br/>(Rust robotd @ 50 Hz · RDK X5)"]
+    Runtime --> Robot["Physical RDK-Dino<br/>(15-DOF · RDK X5 + AT32)"]
+    Sim["Online Browser Simulator<br/>(Quick Try-Out)"] -.->|"Explore RL Locomotion"| Robot
 ```
 
-Select **1 (GitHub)**. Enter a version or press Enter for the latest stable release.
+---
 
-Installation updates the startup configuration and preserves device calibration, models, and action groups. If a local file conflicts with the new version, the update stops and keeps the original file. Resolve the conflict and run the commands again.
+## Hardware & Visual Showcase
 
-## Cross-compile on a computer
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-rdk-x5.jpg" alt="D-Robotics RDK X5 Module (Sunrise 5)" width="100%" /><br />
+      <b>D-Robotics RDK X5 Module (Sunrise 5)</b><br />
+      <sub>Octa-core Cortex-A55 Linux · 10 TOPS BPU · Hardware H.264 & ONNX Inference</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-at32.jpg" alt="AT32 Co-Processor Power Board" width="100%" /><br />
+      <b>AT32 Real-Time Co-Processor & Power Board</b><br />
+      <sub>High-frequency servo bus polling, IMU sampling & 7–12 V DC power management</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://www.hiwonder.com/products/hx-08lcm"><img src="./docs/media/hw-servos.jpg" alt="HX-08LCM Coreless Magnetic Encoder Bus Servo" width="100%" /></a><br />
+      <b><a href="https://www.hiwonder.com/products/hx-08lcm">HX-08LCM Coreless Bus Servos</a></b><br />
+      <sub>Magnetic encoder · 8 kg·cm torque · 0.06 s/60° · stainless steel gears</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-frame.jpg" alt="RDK-Dino Dual-Axis Aluminum Alloy Frame" width="100%" /><br />
+      <b>Dual-Axis Aluminum Alloy Frame</b><br />
+      <sub>Dual-bearing hip/leg mounts & anodized brackets for minimal backlash</sub>
+    </td>
+  </tr>
+</table>
 
-The Gitee `develop` branch uses the same cross-compilation steps on x86-64 Ubuntu and WSL 2. [Gitee build instructions](README_zh.md#在电脑上交叉编译).
+<div align="center">
+  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio Web Console" width="94%" />
+  <p><em><b>RDK-Dino Studio (:8090):</b> Low-latency 4:3 WebRTC FPV feed, dual virtual joysticks, one-click RL skill triggers, mouth/audio controls, ToF obstacle avoidance & live telemetry.</em></p>
+</div>
 
-These steps are for an x86-64 Ubuntu computer and a robot with a configured WonderDuck image. On the computer, install Git, curl, rsync, pkg-config, Python 3 with `venv`, a C compiler and Node.js 20, then clone the repository.
+<div align="center">
+  <img src="./docs/media/unboxing-rdk-dino.jpg" alt="Unboxing RDK-Dino" width="88%" />
+  <p><em><b>Pre-Assembled Out of the Box:</b> Factory-calibrated RDK-Dino with pre-installed RL policies — power on, join Wi-Fi, and start controlling in minutes.</em></p>
+</div>
 
-```bash
-git clone --branch main --recurse-submodules https://github.com/Hiwonder/wonderduck.git
-cd wonderduck
-```
+### Technical Specifications
 
-Install Rust, the ARM64 target, cargo-zigbuild and Zig.
+| Specification | Detail |
+| :--- | :--- |
+| **Product Name** | Hiwonder RDK-Dino Open-Source Bipedal Robot Dinosaur |
+| **Structure** | Dual-axis hard aluminum alloy load-bearing frame + modular 3D-printed dinosaur shells (Black & Orange) |
+| **Degrees of Freedom** | `15 DOF` (5 per bipedal leg + 4 head/neck + 1 jaw/mouth) |
+| **Actuators** | 15× [`HX-08LCM`](https://www.hiwonder.com/products/hx-08lcm) coreless magnetic-encoder serial bus servos (`8 kg·cm`, `0.06 s/60°`, stainless steel gears, `1 Mbps` UART) |
+| **Main Controller** | **D-Robotics RDK X5 Module (Sunrise 5)** — 8-core ARM Cortex-A55, `10 TOPS BPU`, Ubuntu 22.04 LTS (`aarch64`) |
+| **Co-Processor** | `AT32` real-time MCU (bus ID `200`) for deterministic servo bus I/O & sensor sync |
+| **Sensors & Audio** | `8 MP` wide-angle MIPI CSI camera (`IMX219`, `960p30` 4:3 H.264 WebRTC), `QMI8658` 6-axis IMU, `VL53L0X` (`TOF200C`, up to `2 m`), `TLV320AIC3104` codec with mic & speaker |
+| **Built-In RL Policies** | `50 Hz` ONNX Runtime: `walk`, `stand`, `sitstand`, `ground_pick`, `kick_left`, `kick_right` (supports online model updates) |
+| **Connectivity & Software** | Wi-Fi (AP/STA), BLE, Bluetooth PS3 gamepad, WebRTC; **RDK-Dino Studio** (`:8090`), `rdkdino_rl` |
 
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-. "$HOME/.cargo/env"
-rustup toolchain install 1.99.0 --profile minimal
-rustup target add aarch64-unknown-linux-gnu --toolchain 1.99.0
-cargo +1.99.0 install cargo-zigbuild --version 0.23.4 --locked
-build_env="$HOME/.local/share/wonderduck-build"
-python3 -m venv "$build_env"
-"$build_env/bin/pip" install ziglang==0.14.1
-ln -sf "$("$build_env/bin/python" -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')" "$build_env/bin/zig"
-export PATH="$build_env/bin:$PATH" CARGO_ZIGBUILD_PYTHON_PATH="$build_env/bin/python"
-```
+---
 
-Replace the example IP with the robot's IP. Copy its ARM64 `libudev` for linking and build the programs and web interface:
+## Repository Architecture
 
-```bash
-robot=wonderduck@192.0.2.1
-sysroot="$HOME/.local/share/wonderduck-sysroot"
-mkdir -p "$sysroot/lib/aarch64-linux-gnu" "$sysroot/usr/lib/aarch64-linux-gnu/pkgconfig"
-scp "${robot}:/lib/aarch64-linux-gnu/libudev.so.1" "$sysroot/lib/aarch64-linux-gnu/libudev.so"
-cat > "$sysroot/usr/lib/aarch64-linux-gnu/pkgconfig/libudev.pc" <<'EOF'
-prefix=/usr
-libdir=/lib/aarch64-linux-gnu
-includedir=/usr/include
-Name: libudev
-Description: Library to access udev device information
-Version: 245
-Libs: -L${libdir} -ludev
-Cflags: -I${includedir}
-EOF
-export PKG_CONFIG_SYSROOT_DIR="$sysroot"
-export PKG_CONFIG_LIBDIR="$sysroot/usr/lib/aarch64-linux-gnu/pkgconfig"
-export PKG_CONFIG_ALLOW_CROSS=1
-cargo +1.99.0 zigbuild --release --target aarch64-unknown-linux-gnu.2.31 -p robotd -p padd -p robotctl --bins --locked
-cargo +1.99.0 zigbuild --release --target aarch64-unknown-linux-gnu.2.31 --manifest-path extensions/wonderduck_studio/webpadd/Cargo.toml --bin webpadd --locked
-npm ci --prefix extensions/wonderduck_studio/console/web
-npm run build --prefix extensions/wonderduck_studio/console/web
-```
+This Rust workspace contains the robot's onboard services, hardware drivers, and development CLIs:
 
-To deploy the local build, select **Rest** in Studio and wait for it to finish. Run the commands below in the same terminal you used to build the software.
+| Crate / Directory | Purpose |
+| :--- | :--- |
+| `robotd/`, `dino-control/` | Core robot control daemon, `50 Hz` ONNX policy inference loop, HX servo bus & IMU sensing |
+| `robotd-params/`, `kinematics/`, `odometry/` | Startup parameter validation, forward kinematics definitions & odometry estimation |
+| `mediad/`, `uyvy/`, `dino-detect/`, `pet-detect/` | RDK X5 MIPI IMX219 hardware H.264 WebRTC pipeline, frame capture & edge vision detection |
+| `btd/`, `dino-ble/`, `padd/`, `pad-imu/` | Bluetooth Low Energy GATT JSON-RPC transport & PS3/wireless gamepad input mapping |
+| `configd/`, `tof/`, `sounds/`, `dino-ipc-proto/` | Wi-Fi & device identity service, `VL53L0X` ToF ranging (`tofd`), audio prompts & IPC contracts |
+| `updater/`, `robotctl/`, `dinoctl/` | Rollback-safe signed OTA updater (`updaterd`) & local / BLE CLI tools |
+| `extensions/rdk-dino_studio/` | Git submodule hosting [RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio) (`:8090` web console & `webpadd`) |
+| `deploy/`, `scripts/`, `assets/` | Systemd units, `robotd.toml`, X5 media/network scripts & dinosaur prompt/network audio assets |
 
-Source synchronization copies only files tracked by Git. Deployment replaces program files and preserves device models, action groups, calibration, and `/etc/robot`.
+---
 
-```bash
-(
-set -euo pipefail
-test -s extensions/wonderduck_studio/console/web/build/index.html
-test -s extensions/wonderduck_studio/console/web/build/debug.html
-ssh "$robot" 'sudo systemctl stop robotd'
-git ls-files scripts/ assets/prompt-sounds/network/ | rsync -a --files-from=- ./ "${robot}:/home/wonderduck/wonderduck/"
-git -C extensions/wonderduck_studio ls-files console/ webpadd/web/ | rsync -a --files-from=- extensions/wonderduck_studio/ "${robot}:/home/wonderduck/wonderduck/extensions/wonderduck_studio/"
-rsync -a extensions/wonderduck_studio/console/web/build/ "${robot}:/home/wonderduck/wonderduck/extensions/wonderduck_studio/console/web/build/"
-scp target/aarch64-unknown-linux-gnu/release/{robotd,padd,robotctl} extensions/wonderduck_studio/webpadd/target/aarch64-unknown-linux-gnu/release/webpadd "${robot}:/home/wonderduck/wonderduck/target/release/"
-scp assets/prompt-sounds/*.wav "${robot}:/home/wonderduck/wonderduck/target/prompt-sounds/"
-ssh "$robot" 'sudo systemctl restart wonderduck-prompt-sounds && sudo systemctl start robotd'
-)
-```
+## Update, Build & Deployment Guides
 
-If deployment fails, the robot service may remain stopped. Resolve the error and run the deployment again. Update firmware, drivers, or system service configuration separately as needed. If a later release update reports local file conflicts on the device, resolve them and retry.
+Detailed OTA update workflows, computer cross-compilation commands (`cargo-zigbuild`), RDK X5 deployment, PS3 gamepad setup, and serial troubleshooting live in the dedicated developer guide:
 
-## Build and deploy on the robot
+| Guide | Description | Link |
+| :--- | :--- | :--- |
+| **OTA Update & Recovery** | Upgrade via Studio (`0.2.0+` Online / Offline update) or terminal `update.py` | [Update and deployment](docs/update-and-deployment.md#update-and-deployment) |
+| **Cross-Compile on Computer** | Cross-build ARM64 Rust binaries & Studio frontend on x86-64 Ubuntu / WSL 2 and sync to RDK X5 | [Cross-compile on a computer](docs/update-and-deployment.md#cross-compile-on-a-computer) |
+| **X5 Runtime & Video Notes** | RDK X5 runtime deployment details & MIPI IMX219 hardware H.264 WebRTC architecture | [X5 Runtime Deployment](docs/x5-runtime-deployment.md) · [X5 Studio Video](docs/x5-studio-video.md) |
+| **Serial / Bus Troubleshooting** | Diagnose and recover from device status read failures | [Recover from a status read failure](docs/update-and-deployment.md#recover-from-a-device-status-read-failure) |
 
-On the RK3566 robot, update the existing `~/wonderduck` checkout and its Studio submodule from GitHub.
+---
 
-```bash
-(
-set -euo pipefail
-cd "$HOME/wonderduck"
-test -z "$(git status --porcelain --untracked-files=no --ignore-submodules=all)"
-test -z "$(git -C extensions/wonderduck_studio status --porcelain --untracked-files=no)"
-git remote set-url origin https://github.com/Hiwonder/wonderduck.git
-git fetch --no-tags --no-recurse-submodules origin main
-git merge-base --is-ancestor HEAD FETCH_HEAD
-git merge --ff-only --no-overwrite-ignore FETCH_HEAD
-git submodule sync --recursive
-git submodule update --init --recursive --checkout
-)
-```
+## Mirrors & Community
 
-The source update stops if either repository has tracked changes or the main checkout cannot fast-forward.
+- **GitHub**: https://github.com/Hiwonder/rdk-dino
+- **Gitee (China Mirror)**: https://gitee.com/hiwonder_official/rdk-dino
+- **Community Forum**: https://forum.hiwonder.com/
 
-Before the first build, install the system dependencies, Rust 1.99.0, and ARM64 Node.js 22 with npm. [Node.js downloads](https://nodejs.org/en/download)
+---
 
-```bash
-sudo apt-get update && sudo apt-get install -y build-essential pkg-config libudev-dev rsync
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.99.0
-```
+## License
 
-Build the programs and Studio web interface in `target/native-build`. On devices with 1 GB of RAM and no active swap, this step creates a temporary 2 GiB swap file for compilation and removes it on exit.
-
-```bash
-(
-set -euo pipefail
-cd "$HOME/wonderduck"
-. "$HOME/.cargo/env"
-export CARGO_TARGET_DIR="$PWD/target/native-build"
-export DUCK_REVISION="$(git rev-parse HEAD)"
-export CARGO_NET_GIT_FETCH_WITH_CLI=true
-if [ "$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)" -le 1048576 ] &&
-   [ "$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)" -eq 0 ]; then
-  mkdir -p "$CARGO_TARGET_DIR"
-  swap_file=$(mktemp "$CARGO_TARGET_DIR/.swap.XXXXXX")
-  trap 'if ! grep -qF "$swap_file" /proc/swaps || sudo swapoff "$swap_file"; then unlink "$swap_file"; fi' EXIT
-  fallocate -l 2G "$swap_file"
-  sudo chown root:root "$swap_file"
-  sudo mkswap "$swap_file"
-  sudo swapon "$swap_file"
-fi
-cargo +1.99.0 build --release --locked -j 1 -p robotd -p padd -p robotctl --bins
-cargo +1.99.0 build --release --locked -j 1 --manifest-path extensions/wonderduck_studio/webpadd/Cargo.toml --bin webpadd
-cd extensions/wonderduck_studio/console/web
-npm ci
-./node_modules/.bin/vite build --outDir "$CARGO_TARGET_DIR/web" --emptyOutDir
-)
-```
-
-Once the build succeeds, select **Rest** and wait for it to finish. Deploy the programs and web interface with the commands below. This uses the media runtime installed by the system image.
-
-```bash
-(
-set -euo pipefail
-cd "$HOME/wonderduck"
-build="$PWD/target/native-build"
-for program in robotd padd robotctl webpadd; do test -x "$build/release/$program"; done
-test -s "$build/web/index.html"
-test -s "$build/web/debug.html"
-sudo systemctl stop robotd
-install -m 0755 "$build"/release/{robotd,padd,robotctl,webpadd} target/release/
-rsync -a --delete "$build/web/" extensions/wonderduck_studio/console/web/build/
-install -m 0644 assets/prompt-sounds/*.wav target/prompt-sounds/
-sudo systemctl restart wonderduck-prompt-sounds
-sudo systemctl start robotd
-systemctl is-active robotd
-)
-```
-
-Open Studio to verify the deployment, then remove the build output in `target/native-build`.
-
-## Recover from a device status read failure
-
-If a device status read encounters a serial fault, motion control is disabled while the robot attempts to restore communication and verify each servo is released. If the fault persists, check the servo and MCU connections and power, then reopen the device status page. Contact support if recovery still fails.
+- Core runtime source code in this repository is licensed under the [Apache-2.0 License](LICENSE).
+- Submodule `extensions/rdk-dino_studio` is licensed under [AGPL-3.0](https://github.com/Hiwonder/rdk-dino_studio/blob/main/LICENSE).
+- RDK-Dino 3D models and meshes in [rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl/blob/main/LICENSE-RDKDINO-MODELS.md) and Studio's 3D viewer assets are licensed under **CC BY-NC-SA 4.0**.
 
 ## Acknowledgments
 
+- [WonderDuck](https://github.com/Hiwonder/wonderduck)
 - [MicroDuck](https://github.com/pollen-robotics/microduck)
 - [MjLab](https://github.com/mujocolab/mjlab)
 - [MuJoCo](https://github.com/google-deepmind/mujoco)

@@ -1,201 +1,251 @@
-# WonderDuck
+<div align="center">
 
-[English](README.md) | 简体中文
+<img src="./docs/media/hero-rdk-dino.jpg" alt="幻尔科技 RDK-Dino 全栈开源双足恐龙机器人" width="100%" />
 
-WonderDuck 提供机器人控制程序和 [WonderDuck Studio](https://gitee.com/hiwonder_official/wonderduck_studio)。
+# RDK-Dino
 
-## 更新与部署
+**基于地瓜机器人 RDK X5 打造的面向强化学习与具身智能的全栈开源 15 自由度双足恐龙机器人**
 
-以下两种更新方式均适用于已烧录并完成配置的设备。更新前，先在 Studio 的「网络管理 → 局域网模式」中将机器人连接到可访问互联网的可信 Wi-Fi 网络。
+[![License: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/3D模型-CC%20BY--NC--SA%204.0-orange.svg)](https://github.com/Hiwonder/rdkdino_rl/blob/main/LICENSE-RDKDINO-MODELS.md)
+[![Rust Runtime](https://img.shields.io/badge/Runtime-Rust%20%2B%20ONNX-000000.svg?logo=rust)](#仓库模块架构)
+[![Platform](https://img.shields.io/badge/Hardware-RDK%20X5%20%2B%20AT32-green.svg)](#核心硬件与规格参数)
+[![RL Stack](https://img.shields.io/badge/RL-MuJoCo%20Warp%20%2B%20PPO-FF7A2F.svg)](https://github.com/Hiwonder/rdkdino_rl)
+[![Online Simulator](https://img.shields.io/badge/在线仿真器-立即体验-brightgreen.svg)](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)
 
-### Studio 0.2.0 及以上
+[**体验在线仿真器**](https://wonderrl.hiwonder.com/WonderDuck/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdkdino_rl) · [**更新与部署指南**](docs/update-and-deployment_zh.md) · [**中文社区**](https://forum.hiwonder.com.cn/)
 
-在 Studio 打开「系统设置 → 软件版本 → 检查更新」。确认版本后开始更新。页面显示下载进度、安装状态，以及安装或启动失败后的恢复结果。
+[English](README.md) | **简体中文**
 
-### Studio 0.2.0 之前的版本
+</div>
 
-通过设备终端更新。先在 Studio 点击「休息」并等待完成，然后在设备终端执行以下命令。
+---
 
-```bash
-python3 <(curl -fsSL --connect-timeout 10 https://gitee.com/hiwonder_official/wonderduck/raw/main/scripts/update.py) --lang zh
+## 产品理念
+
+**不同于功能固化、源码封闭的消费级娱乐机器人，RDK-Dino 是一款面向强化学习与具身智能学习、教学与科研的全栈开源双足恐龙机器人平台。** 具身智能与双足强化学习（RL）不应被封闭的黑盒硬件或高昂的科研门槛阻挡。**RDK-Dino** 坚持 **成品整机交付、开箱即用，同时彻底开源核心软硬件栈**——涵盖板端 Rust 实时控制系统、免安装 Web 控制台以及基于 MuJoCo Warp 的 GPU 并发强化学习训练工程。
+
+整机搭载 **地瓜机器人 RDK X5 Module（旭日 5，10 TOPS BPU）** 与 **AT32** 实时协处理器，全身配备 **15 个 HX-08LCM 空心杯磁编码智能总线舵机**，兼具强劲端侧算力与高响应动态双足运动能力。开发者开机数分钟即可通过浏览器操控六套内置强化学习策略，也可以在 `rdkdino_rl` 中自主训练全新步态与动作，并将导出的 `.onnx` 模型直接下发至实体恐龙真机运行。
+
+---
+
+## 核心卖点与技术优势
+
+- **高算力异构双脑架构（RDK X5 + AT32）**：搭载 **地瓜机器人 RDK X5 Module（旭日 5）** 八核 ARM Cortex-A55 Linux 主控（集成 `10 TOPS BPU` 端侧算力、硬件 H.264 低延迟 WebRTC 图传、端侧视觉推理与 `50 Hz` ONNX 策略推理），协同 **AT32** 实时协处理器专职高频串行总线舵机通信与 IMU 姿态同步。
+- **空心杯磁编码舵机与高强度金属承重结构**：全身 15 自由度采用 **HX-08LCM** 空心杯磁编码智能总线舵机（`8 kg·cm` 扭矩、`0.06 s/60°` 响应、不锈钢齿轮、金属主副舵盘），配合**双轴支撑硬质铝合金承重框架**与防滑脚垫，结构虚位小，经得起强化学习实机测试的反复跌倒冲击。
+- **完整 Sim-to-Real 闭环**：基于 MuJoCo Warp 与 PPO，通过 **[rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)** 完成数千环境并发训练与 CPU 网页回放验证，导出 `.onnx` 即可经 **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** 上传至真机按 `50 Hz` 直接运行，无需重新编译固件。
+- **多模态端侧感知与声学交互**：集成 `800 万像素` 广角 MIPI CSI 摄像头（`IMX219`，硬件 H.264 `960p30` 4:3 图传）、`VL53L0X`（`TOF200C`，最远 `2 m`）激光测距传感器、`QMI8658` 六轴 IMU，以及 `TLV320AIC3104` 音频编解码器、麦克风与扬声器，支持视觉巡线、目标/行人跟随、ToF 避障与开机网络播报、趣味恐龙音效互动。
+- **免安装 Web 控制台 & 手柄操控**：开机连接 Wi-Fi 即可打开 **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)**（`http://<设备IP>:8090`），一站式实现低延迟图传、虚拟摇杆操控、三维姿态数字孪生、舵机调试、IMU 标定、动作组编辑、在线模型更新与带回滚保护的 OTA 升级，同时支持蓝牙 PS3 手柄控制。
+- **出厂即标定，六大 RL 策略开箱即玩**：整机成品发货、无需组装，内置行走（`walk`）、自主起身（`stand`）、坐站切换（`sitstand`）、地面拾取（`ground_pick`）、左踢球（`kick_left`）与右踢球（`kick_right`）六套标准策略。
+
+---
+
+## 实机动作演示
+
+以下动作均直接运行在实体 **RDK-Dino** 恐龙机器人上，涵盖动态行走、抗扰自平衡、摔倒自主起身、坐站切换、动态踢球、地面拾取，以及 ToF 避障与视觉巡线等实机能力：
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-walking.gif" alt="RDK-Dino 动态双足行走" width="100%" /><br />
+      <b>动态双足行走</b><br />
+      <sub>50 Hz 闭环控制 · 全向速度与头部姿态稳定跟踪</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-self-balancing.gif" alt="RDK-Dino 动态抗扰自平衡" width="100%" /><br />
+      <b>抗扰动态自平衡</b><br />
+      <sub>面对外部推力冲击快速调整落足并保持站立平衡</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-fall-recovery.gif" alt="RDK-Dino 摔倒自主起身" width="100%" /><br />
+      <b>摔倒自主起身</b><br />
+      <sub>支持俯卧、仰卧、侧卧等多种姿态自主恢复站立</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-sit-stand.gif" alt="RDK-Dino 坐站切换" width="100%" /><br />
+      <b>坐站平滑切换</b><br />
+      <sub>强化学习控制坐姿与站姿之间自然流畅过渡</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-ball-kicking.gif" alt="RDK-Dino 动态踢球" width="100%" /><br />
+      <b>动态踢球</b><br />
+      <sub>单腿动态支撑平衡 · 支持左/右脚踢球策略</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-object-grasping.gif" alt="RDK-Dino 嘴部地面拾取" width="100%" /><br />
+      <b>嘴部地面拾取</b><br />
+      <sub>协调下蹲、张嘴精准夹取目标物体并稳健起身</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-obstacle-avoidance.gif" alt="RDK-Dino ToF 激光避障" width="100%" /><br />
+      <b>ToF 激光避障</b><br />
+      <sub>VL53L0X 激光测距实时感知障碍物并自主转向避让</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/motion-line-following.gif" alt="RDK-Dino 视觉巡线行走" width="100%" /><br />
+      <b>视觉巡线行走</b><br />
+      <sub>IMX219 广角摄像头实时识别引导线并稳定跟踪</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 在线浏览器仿真器（免安装即开即玩）
+
+直接在浏览器中**快速体验**双足强化学习动作策略，无需安装软件或独立显卡（自行训练 RDK-Dino 新策略后的本地仿真验证请使用 **[rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)** 中的 `rdk_dino_web_replay.py`）：
+
+- **在线仿真器入口**：https://wonderrl.hiwonder.com/WonderDuck/Simulator/
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
+        <img src="./docs/media/simulator-title-en.jpg" alt="在线仿真器首页" width="100%" />
+      </a><br />
+      <sub>浏览器在线仿真器首页</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
+        <img src="./docs/media/simulator-arena-en.jpg" alt="MuJoCo WASM 实时物理场" width="100%" />
+      </a><br />
+      <sub>浏览器内 MuJoCo 物理引擎 + 50 Hz ONNX 策略控制</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## RDK-Dino 全栈开源生态
+
+本仓库（`Hiwonder/rdk-dino`）是机器人的**板端核心运行时与控制中枢**。整个 RDK-Dino 开源生态由 3 个紧密协同的仓库组成：
+
+| 组件 | 仓库 / 入口 | 定位与职责 | 开源协议 |
+| :--- | :--- | :--- | :--- |
+| **板端控制运行时** | **[Hiwonder/rdk-dino](https://github.com/Hiwonder/rdk-dino)** *（本仓库）* | Rust 实时主控守护进程 `robotd`、ONNX 策略推理、总线舵机驱动、IMU/BLE/PS3 手柄/ToF 与 X5 硬件 WebRTC 图传 | Apache-2.0 |
+| **Web 控制台 (Studio)** | **[Hiwonder/rdk-dino_studio](https://github.com/Hiwonder/rdk-dino_studio)** | Web 控制台（`:8090`）：运动控制、3D 姿态监控、舵机与 IMU 标定、动作编辑、OTA 升级与 `.onnx` 模型部署 *（子模块）* | AGPL-3.0 |
+| **强化学习训练工程** | **[Hiwonder/rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)** | MuJoCo Warp + `mjlab` + `rsl_rl` PPO 训练、RDK-Dino MJCF/网格模型、BAM 执行器建模、网页回放与 ONNX 导出 | Apache-2.0 / CC BY-NC-SA 4.0 |
+| **在线浏览器仿真器** | **[wonderrl.hiwonder.com](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)** | 免安装浏览器快速体验双足 RL 动作策略 | — |
+
+```mermaid
+flowchart LR
+    RL["rdkdino_rl<br/>(MuJoCo Warp PPO 训练与网页回放)"] -->|"导出并上传 *.onnx"| Studio["rdk-dino_studio<br/>(Web 控制台 :8090)"]
+    Studio <-->|"JSON-RPC / WebRTC"| Runtime["rdk-dino<br/>(板端 Rust robotd · 50 Hz · RDK X5)"]
+    Runtime --> Robot["RDK-Dino 实体恐龙机器人<br/>(15 自由度 · RDK X5 + AT32)"]
+    Sim["在线浏览器仿真器<br/>(免安装快速体验)"] -.->|"直观体验 RL 运动能力"| Robot
 ```
 
-选择 **2（Gitee）**。输入版本号，或直接回车安装最新正式版。
+---
 
-安装时会覆盖开机启动配置，保留设备标定、模型和动作组。如果本地文件与新版本冲突，更新会停止并提示，原文件会保留。处理问题后可重新执行更新命令。
+## 核心硬件与规格参数
 
-## 在电脑上交叉编译
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-rdk-x5.jpg" alt="地瓜机器人 RDK X5 Module（旭日 5）核心板" width="100%" /><br />
+      <b>地瓜机器人 RDK X5 Module（旭日 5）</b><br />
+      <sub>八核 Cortex-A55 Linux · 10 TOPS BPU · 硬件 H.264 编码与 ONNX 推理</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-at32.jpg" alt="AT32 协处理器与供电板" width="100%" /><br />
+      <b>AT32 实时协处理器与供电管理板</b><br />
+      <sub>高频舵机总线轮询 · IMU 姿态采集 · 7–12 V 宽压供电管理</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-servos.jpg" alt="HX-08LCM 空心杯磁编码总线舵机" width="100%" /><br />
+      <b>HX-08LCM 空心杯磁编码总线舵机</b><br />
+      <sub>磁编码反馈 · 8 kg·cm 扭矩 · 0.06 s/60° · 不锈钢齿轮与金属舵盘</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/hw-frame.jpg" alt="RDK-Dino 双轴支撑铝合金承重框架" width="100%" /><br />
+      <b>双轴支撑金属承重框架</b><br />
+      <sub>双轴轴承固定减少虚位 · 阳极氧化金属支架抗跌落冲击</sub>
+    </td>
+  </tr>
+</table>
 
-x86-64 Ubuntu 20.04 与 x86-64 WSL 2 Ubuntu 使用同一套交叉编译命令。构建需要一台已配置 WonderDuck 镜像的设备。在电脑上安装 Git、curl、rsync、pkg-config、带 `venv` 的 Python 3、C 编译器和 Node.js 20。在 WSL 2 中，请在 Ubuntu 的 Bash 终端执行命令，并将仓库克隆到 Linux 家目录。
+<div align="center">
+  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio 网页控制台" width="94%" />
+  <p><em><b>RDK-Dino Studio（:8090）：</b>低延迟 4:3 WebRTC 图传、双虚拟摇杆、一键动作库、嘴部开合与恐龙音效、ToF 自动避障与实时状态遥测。</em></p>
+</div>
 
-```bash
-git clone --branch develop --recurse-submodules https://gitee.com/hiwonder_official/wonderduck.git
-cd wonderduck
-```
+<div align="center">
+  <img src="./docs/media/unboxing-rdk-dino.jpg" alt="RDK-Dino 开箱体验" width="88%" />
+  <p><em><b>成品整机交付、开箱即用：</b>出厂完成标定并预装六大强化学习策略，上电连网即可通过浏览器立即体验。</em></p>
+</div>
 
-安装 Rust、ARM64 目标、cargo-zigbuild 和 Zig。
+### 详细硬件参数
 
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-. "$HOME/.cargo/env"
-rustup toolchain install 1.99.0 --profile minimal
-rustup target add aarch64-unknown-linux-gnu --toolchain 1.99.0
-cargo +1.99.0 install cargo-zigbuild --version 0.23.4 --locked
-build_env="$HOME/.local/share/wonderduck-build"
-python3 -m venv "$build_env"
-"$build_env/bin/pip" install ziglang==0.14.1
-ln -sf "$("$build_env/bin/python" -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')" "$build_env/bin/zig"
-export PATH="$build_env/bin:$PATH" CARGO_ZIGBUILD_PYTHON_PATH="$build_env/bin/python"
-```
+| 项目 | 参数详情 |
+| :--- | :--- |
+| **产品名称** | 幻尔科技 RDK-Dino 全栈开源双足恐龙机器人 |
+| **主体结构与外观** | 双轴支撑硬质铝合金承重框架 + 模块化 3D 打印恐龙外壳（黑橙经典配色） |
+| **自由度** | `15 自由度`（双腿各 5 DOF + 头颈 4 DOF + 嘴部 1 DOF） |
+| **关节舵机** | 15× `HX-08LCM` 空心杯磁编码智能总线舵机（`8 kg·cm`、`0.06 s/60°`、不锈钢齿轮、`1 Mbps` 半双工串口总线） |
+| **主控平台** | **地瓜机器人 RDK X5 Module（旭日 5）**——八核 ARM Cortex-A55、`10 TOPS BPU`、Ubuntu 22.04 LTS（`aarch64`） |
+| **协处理器** | `AT32` 实时协处理器（总线 ID `200`），负责高频舵机总线通信与传感器同步 |
+| **传感器与音频** | `800 万像素` 广角 MIPI CSI 摄像头（`IMX219`，`960p30` 4:3 硬件 H.264 图传）、`QMI8658` 六轴 IMU、`VL53L0X`（`TOF200C`，最远 `2 m`）激光测距、`TLV320AIC3104` 音频编解码器、麦克风与扬声器 |
+| **内置 RL 策略** | `50 Hz` ONNX Runtime 运行：`walk`、`stand`、`sitstand`、`ground_pick`、`kick_left`、`kick_right`（支持在线模型更新） |
+| **通信与软件** | Wi-Fi（AP/STA）、BLE、蓝牙 PS3 手柄、WebRTC；**RDK-Dino Studio** Web 控制台（`:8090`）、`rdkdino_rl` |
 
-将示例 IP 改为设备 IP，复制设备上的 ARM64 `libudev`，然后编译程序和网页：
+---
 
-```bash
-robot=wonderduck@192.0.2.1
-sysroot="$HOME/.local/share/wonderduck-sysroot"
-mkdir -p "$sysroot/lib/aarch64-linux-gnu" "$sysroot/usr/lib/aarch64-linux-gnu/pkgconfig"
-scp "${robot}:/lib/aarch64-linux-gnu/libudev.so.1" "$sysroot/lib/aarch64-linux-gnu/libudev.so"
-cat > "$sysroot/usr/lib/aarch64-linux-gnu/pkgconfig/libudev.pc" <<'EOF'
-prefix=/usr
-libdir=/lib/aarch64-linux-gnu
-includedir=/usr/include
-Name: libudev
-Description: Library to access udev device information
-Version: 245
-Libs: -L${libdir} -ludev
-Cflags: -I${includedir}
-EOF
-export PKG_CONFIG_SYSROOT_DIR="$sysroot"
-export PKG_CONFIG_LIBDIR="$sysroot/usr/lib/aarch64-linux-gnu/pkgconfig"
-export PKG_CONFIG_ALLOW_CROSS=1
-cargo +1.99.0 zigbuild --release --target aarch64-unknown-linux-gnu.2.31 -p robotd -p padd -p robotctl --bins --locked
-cargo +1.99.0 zigbuild --release --target aarch64-unknown-linux-gnu.2.31 --manifest-path extensions/wonderduck_studio/webpadd/Cargo.toml --bin webpadd --locked
-npm ci --prefix extensions/wonderduck_studio/console/web
-npm run build --prefix extensions/wonderduck_studio/console/web
-```
+## 仓库模块架构
 
-部署本机编译结果前，先在 Studio 点击「休息」并等待完成，再回到电脑上用于编译的终端执行以下命令。源码同步只包含 Git 已跟踪的文件。部署会覆盖程序文件，并保留设备上的模型、动作组、标定和 `/etc/robot`。
+本仓库为 Rust Workspace，包含机器人板端各守护进程、驱动模块与调试工具：
 
-```bash
-(
-set -euo pipefail
-test -s extensions/wonderduck_studio/console/web/build/index.html
-test -s extensions/wonderduck_studio/console/web/build/debug.html
-ssh "$robot" 'sudo systemctl stop robotd'
-git ls-files scripts/ assets/prompt-sounds/network/ | rsync -a --files-from=- ./ "${robot}:/home/wonderduck/wonderduck/"
-git -C extensions/wonderduck_studio ls-files console/ webpadd/web/ | rsync -a --files-from=- extensions/wonderduck_studio/ "${robot}:/home/wonderduck/wonderduck/extensions/wonderduck_studio/"
-rsync -a extensions/wonderduck_studio/console/web/build/ "${robot}:/home/wonderduck/wonderduck/extensions/wonderduck_studio/console/web/build/"
-scp target/aarch64-unknown-linux-gnu/release/{robotd,padd,robotctl} extensions/wonderduck_studio/webpadd/target/aarch64-unknown-linux-gnu/release/webpadd "${robot}:/home/wonderduck/wonderduck/target/release/"
-scp assets/prompt-sounds/*.wav "${robot}:/home/wonderduck/wonderduck/target/prompt-sounds/"
-ssh "$robot" 'sudo systemctl restart wonderduck-prompt-sounds && sudo systemctl start robotd'
-)
-```
+| 目录 / Crate | 功能说明 |
+| :--- | :--- |
+| `robotd/`、`dino-control/` | 机器人控制核心守护进程、`50 Hz` ONNX 策略推理主循环、HX 舵机总线与 IMU 传感采集 |
+| `robotd-params/`、`kinematics/`、`odometry/` | `robotd` 启动参数校验与默认配置、运动学定义、里程计估计 |
+| `mediad/`、`uyvy/`、`dino-detect/`、`pet-detect/` | RDK X5 MIPI IMX219 硬件 H.264 编码与 WebRTC 推流、取帧接口与端侧视觉检测 |
+| `btd/`、`dino-ble/`、`padd/`、`pad-imu/` | 低功耗蓝牙 GATT JSON-RPC 通信协议与 PS3 / 无线手柄控制映射 |
+| `configd/`、`tof/`、`sounds/`、`dino-ipc-proto/` | Wi-Fi 与设备标识服务、`VL53L0X` ToF 测距（`tofd`）、提示音管理与服务间 IPC 契约 |
+| `updater/`、`robotctl/`、`dinoctl/` | 带签名校验与回滚保护的 OTA 更新器（`updaterd`）以及本机 / BLE CLI 工具 |
+| `extensions/rdk-dino_studio/` | Git 子模块，指向 [RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)（`:8090` 控制台与 `webpadd`） |
+| `deploy/`、`scripts/`、`assets/` | Systemd 服务配置、`robotd.toml`、X5 媒体/配网脚本及恐龙音效、开机与网络播报音频资源 |
 
-如果部署失败，机器人服务可能保持停止。请排除错误后重新部署。如需更新固件、驱动或系统服务配置，请单独操作。若之后安装正式版时提示设备上的本地文件有冲突，请先处理冲突再重试。
+---
 
-## 在实机上编译和部署
+## 更新、编译与部署指南
 
-在 RK3566 实机上，从 Gitee 更新现有的 `~/wonderduck` 仓库及 Studio 子模块。
+OTA 在线/离线升级、电脑交叉编译（`cargo-zigbuild`）、RDK X5 部署说明、PS3 蓝牙手柄配对以及串口通信故障恢复的完整命令与步骤已整理至独立文档：
 
-```bash
-(
-set -euo pipefail
-cd "$HOME/wonderduck"
-test -z "$(git status --porcelain --untracked-files=no --ignore-submodules=all)"
-test -z "$(git -C extensions/wonderduck_studio status --porcelain --untracked-files=no)"
-git remote set-url origin https://gitee.com/hiwonder_official/wonderduck.git
-git fetch --no-tags --no-recurse-submodules origin main
-git merge-base --is-ancestor HEAD FETCH_HEAD
-git merge --ff-only --no-overwrite-ignore FETCH_HEAD
-git submodule sync --recursive
-git submodule update --init --recursive --checkout
-)
-```
+| 文档章节 | 说明 | 入口 |
+| :--- | :--- | :--- |
+| **OTA 更新与恢复** | 通过 Studio（`0.2.0+`）在线/离线升级，或终端执行 `update.py` 更新 | [更新与部署](docs/update-and-deployment_zh.md#更新与部署) |
+| **在电脑上交叉编译** | 在 x86-64 Ubuntu / WSL 2 上交叉编译 ARM64 程序与 Studio 前端并推送至 RDK X5 | [交叉编译指南](docs/update-and-deployment_zh.md#在电脑上交叉编译) |
+| **PS3 手柄蓝牙配对** | RDK X5（Ubuntu 22.04 / BlueZ）连接 PS3 手柄步骤与故障排查 | [PS3 手柄连接](docs/update-and-deployment_zh.md#rdk-x5-的-ps3-手柄连接) |
+| **X5 运行与图传技术文档** | RDK X5 板端服务部署变更与 IMX219 硬件 H.264 WebRTC 图传架构记录 | [X5 部署记录](docs/x5-runtime-deployment.md) · [X5 图传文档](docs/x5-studio-video.md) |
+| **状态读取故障恢复** | 串口读取异常时的保护与排查恢复说明 | [恢复状态读取故障](docs/update-and-deployment_zh.md#恢复状态读取故障) |
 
-如果任一仓库有已跟踪文件的本地修改，或主仓无法快进，命令会停止更新。
+---
 
-首次编译前，安装系统依赖、Rust 1.99.0，以及带 npm 的 ARM64 Node.js 22。 [Node.js 下载](https://nodejs.org/en/download)
+## 代码镜像与交流社区
 
-```bash
-sudo apt-get update && sudo apt-get install -y build-essential pkg-config libudev-dev rsync
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.99.0
-```
+- **GitHub 主仓库**：https://github.com/Hiwonder/rdk-dino
+- **Gitee 国内镜像**：https://gitee.com/hiwonder_official/rdk-dino
+- **中文交流社区**：https://forum.hiwonder.com.cn/
 
-将程序和 Studio 网页编译到 `target/native-build`。内存为 1 GB 且未启用交换空间的设备，执行时会启用 2 GiB 临时交换空间并在结束时清理。
+---
 
-```bash
-(
-set -euo pipefail
-cd "$HOME/wonderduck"
-. "$HOME/.cargo/env"
-export CARGO_TARGET_DIR="$PWD/target/native-build"
-export DUCK_REVISION="$(git rev-parse HEAD)"
-export CARGO_NET_GIT_FETCH_WITH_CLI=true
-if [ "$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)" -le 1048576 ] &&
-   [ "$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)" -eq 0 ]; then
-  mkdir -p "$CARGO_TARGET_DIR"
-  swap_file=$(mktemp "$CARGO_TARGET_DIR/.swap.XXXXXX")
-  trap 'if ! grep -qF "$swap_file" /proc/swaps || sudo swapoff "$swap_file"; then unlink "$swap_file"; fi' EXIT
-  fallocate -l 2G "$swap_file"
-  sudo chown root:root "$swap_file"
-  sudo mkswap "$swap_file"
-  sudo swapon "$swap_file"
-fi
-cargo +1.99.0 build --release --locked -j 1 -p robotd -p padd -p robotctl --bins
-cargo +1.99.0 build --release --locked -j 1 --manifest-path extensions/wonderduck_studio/webpadd/Cargo.toml --bin webpadd
-cd extensions/wonderduck_studio/console/web
-npm ci
-./node_modules/.bin/vite build --outDir "$CARGO_TARGET_DIR/web" --emptyOutDir
-)
-```
+## 开源协议
 
-编译成功后，在网页点击「休息」并等待完成，再执行下方命令部署程序和网页。此步骤使用系统镜像已有的媒体运行库。
-
-```bash
-(
-set -euo pipefail
-cd "$HOME/wonderduck"
-build="$PWD/target/native-build"
-for program in robotd padd robotctl webpadd; do test -x "$build/release/$program"; done
-test -s "$build/web/index.html"
-test -s "$build/web/debug.html"
-sudo systemctl stop robotd
-install -m 0755 "$build"/release/{robotd,padd,robotctl,webpadd} target/release/
-rsync -a --delete "$build/web/" extensions/wonderduck_studio/console/web/build/
-install -m 0644 assets/prompt-sounds/*.wav target/prompt-sounds/
-sudo systemctl restart wonderduck-prompt-sounds
-sudo systemctl start robotd
-systemctl is-active robotd
-)
-```
-
-打开 Studio 验证部署，再清理 `target/native-build` 中的编译产物。
-
-单独构建和验证前端的步骤见本机说明：[从源码构建 WonderDuck Studio 完整前端](docs/usage/studio-frontend-build.md)。
-
-## RDK X5 的 PS3 手柄连接
-
-1. 在网页的网络管理中查看设备蓝牙地址。
-2. 使用手柄配置工具将该地址写入 PS3 手柄。
-3. 按 PS 键，等待手柄连接。
-
-在 Ubuntu 22.04 / BlueZ `5.64-0ubuntu1.4` 上，旧款 PS3 手柄可能短暂显示 `Connected: yes`，但在 PIN 认证阶段断开，且没有生成 `/dev/input/js*`。本机在 `/etc/bluetooth/input.conf` 的 `[General]` 下保留 `ClassicBondedOnly=false`，重启蓝牙后生效。这个设置会降低整块板子对经典蓝牙输入设备的认证保护。[Ubuntu 问题记录](https://bugs.launchpad.net/bluez/+bug/2045931)
-
-按 PS 键后，运行 `bluetoothctl devices` 找到手柄地址，再用 `bluetoothctl info <手柄地址>` 检查 `Connected: yes`。用下面的命令确认输入节点来自蓝牙，并观察按键和摇杆变化。如果手柄分配到了其他 `js` 节点，把命令中的 `js0` 换成实际编号。
-
-```bash
-udevadm info -q property -n /dev/input/js0 | grep '^ID_BUS=bluetooth$'
-sudo jstest --event /dev/input/js0
-```
-
-要恢复默认认证，用 `sudoedit /etc/bluetooth/input.conf` 把该行改回 `#ClassicBondedOnly=true`，再执行 `sudo systemctl restart bluetooth.service`。重启蓝牙会断开现有蓝牙连接。
-
-## 恢复状态读取故障
-
-设备状态读取发生串口故障时，机器人会关闭运动控制，尝试恢复通信并逐个确认舵机卸力。如果故障持续，请检查舵机和 MCU 的连接及供电，再重新打开设备状态页；仍无法恢复时请联系技术支持。
+- 本仓库核心运行时源码采用 [Apache-2.0 License](LICENSE) 开源。
+- 子模块 `extensions/rdk-dino_studio` 采用 [AGPL-3.0 许可证](https://github.com/Hiwonder/rdk-dino_studio/blob/main/LICENSE)。
+- [rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl/blob/main/LICENSE-RDKDINO-MODELS.md) 与 Studio 三维视图中的 RDK-Dino 三维结构模型采用 **CC BY-NC-SA 4.0** 协议。
 
 ## 致谢
 
+- [WonderDuck](https://github.com/Hiwonder/wonderduck)
 - [MicroDuck](https://github.com/pollen-robotics/microduck)
 - [MjLab](https://github.com/mujocolab/mjlab)
 - [MuJoCo](https://github.com/google-deepmind/mujoco)
