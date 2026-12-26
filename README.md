@@ -11,9 +11,9 @@
 [![Rust Runtime](https://img.shields.io/badge/Runtime-Rust%20%2B%20ONNX-000000.svg?logo=rust)](#repository-architecture)
 [![Platform](https://img.shields.io/badge/Hardware-RDK%20X5%20%2B%20AT32-green.svg)](#hardware--visual-showcase)
 [![RL Stack](https://img.shields.io/badge/RL-MuJoCo%20Warp%20%2B%20PPO-FF7A2F.svg)](https://github.com/Hiwonder/rdk-dino_rl)
-[![Online Simulator](https://img.shields.io/badge/Browser%20Sim-Try%20Live%20Demo-brightgreen.svg)](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)
+[![Online Simulator](https://img.shields.io/badge/Browser%20Sim-Try%20Live%20Demo-brightgreen.svg)](https://wonderrl.hiwonder.com/RDKDino/Simulator/)
 
-[**Try Browser Simulator**](https://wonderrl.hiwonder.com/WonderDuck/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdk-dino_rl) · [**Update & Build Guide**](docs/update-and-deployment.md) · [**Community Forum**](https://forum.hiwonder.com/)
+[**Try Browser Simulator**](https://wonderrl.hiwonder.com/RDKDino/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdk-dino_rl) · [**Update & Build Guide**](docs/update-and-deployment.md) · [**Community Forum**](https://forum.hiwonder.com/)
 
 **English** | [简体中文](README_zh.md)
 
@@ -101,19 +101,19 @@ Every movement below runs learned ONNX policies or onboard perception pipelines 
 
 Experience built-in bipedal RL policies directly in your browser with zero installation (no GPU required; to validate your newly trained RDK-Dino policies locally, use `rdk_dino_web_replay.py` in **[rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)**):
 
-- **Online Simulator**: https://wonderrl.hiwonder.com/WonderDuck/Simulator/
+- **Online Simulator**: https://wonderrl.hiwonder.com/RDKDino/Simulator/
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
-        <img src="./docs/media/simulator-title-en.jpg" alt="Browser Simulator Start Screen" width="100%" />
+      <a href="https://wonderrl.hiwonder.com/RDKDino/Simulator/">
+        <img src="./docs/media/simulator-title-en.jpg" alt="RDK-Dino Browser Simulator Start Screen" width="100%" />
       </a><br />
-      <sub>Online Browser Simulator — Launch Screen</sub>
+      <sub>RDK-Dino Browser Simulator — Launch Screen</sub>
     </td>
     <td align="center" width="50%">
-      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
-        <img src="./docs/media/simulator-arena-en.jpg" alt="Browser Simulator 3D Arena" width="100%" />
+      <a href="https://wonderrl.hiwonder.com/RDKDino/Simulator/">
+        <img src="./docs/media/simulator-arena-en.jpg" alt="RDK-Dino Browser Simulator 3D Arena" width="100%" />
       </a><br />
       <sub>Live MuJoCo WASM Physics + 50 Hz ONNX Policy Control</sub>
     </td>
@@ -131,7 +131,7 @@ This repository (`Hiwonder/rdk-dino`) is the **onboard robot runtime and control
 | **Onboard Control Runtime** | **[Hiwonder/rdk-dino](https://github.com/Hiwonder/rdk-dino)** *(this repo)* | Rust real-time control daemon (`robotd`), ONNX policy runner, servo bus, IMU, BLE/PS3 gamepad, ToF & X5 WebRTC (`mediad`) | Apache-2.0 |
 | **Web Console (Studio)** | **[Hiwonder/rdk-dino_studio](https://github.com/Hiwonder/rdk-dino_studio)** | Zero-install web console (`:8090`) for motion control, 3D pose telemetry, IMU/servo calibration, action editing & `.onnx` deployment *(git submodule)* | AGPL-3.0 |
 | **RL Training Stack** | **[Hiwonder/rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)** | MuJoCo Warp + `mjlab` + `rsl_rl` PPO training, RDK-Dino MJCF/CAD meshes, BAM actuator model, web replay & ONNX export | Apache-2.0 / CC BY-NC-SA 4.0 |
-| **Online Simulator** | **[wonderrl.hiwonder.com](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)** | Zero-install browser sandbox for quick try-out of built-in policies | — |
+| **Online Simulator** | **[wonderrl.hiwonder.com](https://wonderrl.hiwonder.com/RDKDino/Simulator/)** | Zero-install browser sandbox for quick try-out of built-in policies | — |
 
 ```mermaid
 flowchart LR

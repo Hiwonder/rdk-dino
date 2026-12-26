@@ -11,9 +11,9 @@
 [![Rust Runtime](https://img.shields.io/badge/Runtime-Rust%20%2B%20ONNX-000000.svg?logo=rust)](#仓库模块架构)
 [![Platform](https://img.shields.io/badge/Hardware-RDK%20X5%20%2B%20AT32-green.svg)](#核心硬件与规格参数)
 [![RL Stack](https://img.shields.io/badge/RL-MuJoCo%20Warp%20%2B%20PPO-FF7A2F.svg)](https://github.com/Hiwonder/rdk-dino_rl)
-[![Online Simulator](https://img.shields.io/badge/在线仿真器-立即体验-brightgreen.svg)](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)
+[![Online Simulator](https://img.shields.io/badge/在线仿真器-立即体验-brightgreen.svg)](https://wonderrl.hiwonder.com.cn/RDKDino/Simulator/)
 
-[**体验在线仿真器**](https://wonderrl.hiwonder.com/WonderDuck/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdk-dino_rl) · [**更新与部署指南**](docs/update-and-deployment_zh.md) · [**中文社区**](https://forum.hiwonder.com.cn/)
+[**体验在线仿真器**](https://wonderrl.hiwonder.com.cn/RDKDino/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdk-dino_rl) · [**更新与部署指南**](docs/update-and-deployment_zh.md) · [**中文社区**](https://forum.hiwonder.com.cn/)
 
 [English](README.md) | **简体中文**
 
@@ -101,19 +101,19 @@
 
 直接在浏览器中**快速体验**双足强化学习动作策略，无需安装软件或独立显卡（自行训练 RDK-Dino 新策略后的本地仿真验证请使用 **[rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)** 中的 `rdk_dino_web_replay.py`）：
 
-- **在线仿真器入口**：https://wonderrl.hiwonder.com/WonderDuck/Simulator/
+- **在线仿真器入口**：https://wonderrl.hiwonder.com.cn/RDKDino/Simulator/
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
-        <img src="./docs/media/simulator-title-en.jpg" alt="在线仿真器首页" width="100%" />
+      <a href="https://wonderrl.hiwonder.com.cn/RDKDino/Simulator/">
+        <img src="./docs/media/simulator-title-zh.jpg" alt="RDK-Dino 在线仿真器首页" width="100%" />
       </a><br />
       <sub>浏览器在线仿真器首页</sub>
     </td>
     <td align="center" width="50%">
-      <a href="https://wonderrl.hiwonder.com/WonderDuck/Simulator/">
-        <img src="./docs/media/simulator-arena-en.jpg" alt="MuJoCo WASM 实时物理场" width="100%" />
+      <a href="https://wonderrl.hiwonder.com.cn/RDKDino/Simulator/">
+        <img src="./docs/media/simulator-arena-zh.jpg" alt="RDK-Dino MuJoCo WASM 实时物理场" width="100%" />
       </a><br />
       <sub>浏览器内 MuJoCo 物理引擎 + 50 Hz ONNX 策略控制</sub>
     </td>
@@ -131,7 +131,7 @@
 | **板端控制运行时** | **[Hiwonder/rdk-dino](https://github.com/Hiwonder/rdk-dino)** *（本仓库）* | Rust 实时主控守护进程 `robotd`、ONNX 策略推理、总线舵机驱动、IMU/BLE/PS3 手柄/ToF 与 X5 硬件 WebRTC 图传 | Apache-2.0 |
 | **Web 控制台 (Studio)** | **[Hiwonder/rdk-dino_studio](https://github.com/Hiwonder/rdk-dino_studio)** | Web 控制台（`:8090`）：运动控制、3D 姿态监控、舵机与 IMU 标定、动作编辑、OTA 升级与 `.onnx` 模型部署 *（子模块）* | AGPL-3.0 |
 | **强化学习训练工程** | **[Hiwonder/rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)** | MuJoCo Warp + `mjlab` + `rsl_rl` PPO 训练、RDK-Dino MJCF/网格模型、BAM 执行器建模、网页回放与 ONNX 导出 | Apache-2.0 / CC BY-NC-SA 4.0 |
-| **在线浏览器仿真器** | **[wonderrl.hiwonder.com](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)** | 免安装浏览器快速体验双足 RL 动作策略 | — |
+| **在线浏览器仿真器** | **[wonderrl.hiwonder.com.cn](https://wonderrl.hiwonder.com.cn/RDKDino/Simulator/)** | 免安装浏览器快速体验双足 RL 动作策略 | — |
 
 ```mermaid
 flowchart LR
