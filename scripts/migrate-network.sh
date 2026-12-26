@@ -1,4 +1,7 @@
 #!/bin/sh
+# NOTE (RDK-Dino): Legacy upstream MicroDuck (Armbian netplan -> NetworkManager) script.
+# RDK-Dino on D-Robotics RDK X5 (Ubuntu 22.04) ships with NetworkManager preconfigured.
+#
 # Move wifi from netplan to NetworkManager, once, on a board that arrived on Armbian's stock
 # networking.
 #
@@ -46,7 +49,7 @@ SELF=/usr/local/sbin/robot-migrate-network
 
 # Where this script came from, for the commands it prints. Same override names as install.sh
 # and setup-board.sh, so a fork or a pinned tag is one decision for the whole bring-up.
-REPO="${DUCK_REPO:-pollen-robotics/microduck}"
+REPO="${DUCK_REPO:-Hiwonder/rdk-dino}"
 REF="${DUCK_REF:-main}"
 RAW="https://raw.githubusercontent.com/${REPO}/${REF}/scripts"
 # For a private repository. Only ever interpolated into printed commands, and by name rather

@@ -1,4 +1,8 @@
 #!/bin/sh
+# NOTE (RDK-Dino): Legacy upstream MicroDuck (Armbian / Radxa Zero 3W) board setup script.
+# For Hiwonder RDK-Dino on D-Robotics RDK X5 (Ubuntu 22.04), see `docs/x5-runtime-deployment.md`
+# and `docs/update-and-deployment.md` instead.
+#
 # Get a freshly flashed board ready to run the robot, then say whether it is.
 #
 # Split from `install.sh` on purpose. This does OS-level bring-up — device-tree overlays,
@@ -85,7 +89,7 @@ SELF=/usr/local/sbin/robot-setup-board
 # Where the sibling scripts come from, for the commands this prints. Same override names as
 # `install.sh`, so a fork or a pinned tag is one decision for the whole bring-up rather than
 # per script. Nothing here is fetched by this script — see `fetch_cmd`.
-REPO="${DUCK_REPO:-pollen-robotics/microduck}"
+REPO="${DUCK_REPO:-Hiwonder/rdk-dino}"
 REF="${DUCK_REF:-main}"
 RAW="https://raw.githubusercontent.com/${REPO}/${REF}/scripts"
 

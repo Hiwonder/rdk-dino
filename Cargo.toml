@@ -5,7 +5,7 @@
 resolver = "3"
 members = ["btd", "configd", "dino-ble", "dino-control", "dino-detect", "dino-ether", "dino-ipc-proto", "dinoctl", "kinematics", "mediad", "odometry", "pad-imu", "padd", "pet-detect", "sounds", "tof", "updater", "robotctl", "robotd", "robotd-params", "uyvy"]
 
-# Everything except `duckctl`, and that exception is the whole reason this key exists.
+# Everything except `dinoctl`, and that exception is the whole reason this key exists.
 #
 # `cargo board --bins` — in `dev-push.sh` and in the release workflow — builds every default
 # member for aarch64, which is right for a robot's daemons and wrong for the client a developer
@@ -16,8 +16,8 @@ members = ["btd", "configd", "dino-ble", "dino-control", "dino-detect", "dino-et
 # them and they would have to be kept in step by hand, which is the failure this repo keeps
 # writing down. One list here, and a new daemon is picked up by both without anybody remembering.
 #
-# `--workspace` is unaffected, so CI still lints and tests `duckctl` exactly as before.
-default-members = ["btd", "configd", "dino-ble", "dino-ble", "dino-control", "dino-detect", "dino-ipc-proto", "kinematics", "mediad", "odometry", "pad-imu", "padd", "pet-detect", "sounds", "tof", "updater", "robotctl", "robotd", "robotd-params", "uyvy"]
+# `--workspace` is unaffected, so CI still lints and tests `dinoctl` exactly as before.
+default-members = ["btd", "configd", "dino-ble", "dino-control", "dino-detect", "dino-ether", "dino-ipc-proto", "kinematics", "mediad", "odometry", "pad-imu", "padd", "pet-detect", "sounds", "tof", "updater", "robotctl", "robotd", "robotd-params", "uyvy"]
 
 # ONNX Runtime, which robotd dlopens to run a policy. One source of truth: `xtask package`
 # bakes these into the release's preinstall hook, and a test asserts scripts/setup-board.sh
@@ -53,6 +53,10 @@ runtime = "v2.3.2"
 # up to it by the post-install hook, one past it is left alone. Moving past it is `robotctl
 # policy update`, which needs no daemon release — bumping this does, since it ships inside one,
 # and it is bumped when a slot's default names a file only the new set carries.
+# Inherited upstream MicroDuck / Rockchip Hub pins kept for compatibility with upstream CLI subcommands.
+# Note: RDK-Dino on D-Robotics RDK X5 uses Hiwonder's RDK-Dino online model manifest
+# (https://wonderrl.hiwonder.com.cn/download/RDKDino/model-version.json) and X5 hardware media plugins
+# instead of these upstream Hugging Face / Rockchip MPP artifacts.
 [workspace.metadata.policies]
 repo    = "pollen-robotics/microduck-policies"
 version = "v5"

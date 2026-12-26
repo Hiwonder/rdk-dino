@@ -1,4 +1,8 @@
 #!/bin/sh
+# NOTE (RDK-Dino): Legacy upstream MicroDuck (Armbian / Radxa Zero 3W) provisioning script.
+# For Hiwonder RDK-Dino on D-Robotics RDK X5 (Ubuntu 22.04), use `scripts/update.py` or
+# follow `docs/update-and-deployment.md` instead.
+#
 # Provision a freshly flashed board, end to end, in as few commands as a reboot allows.
 #
 #   export DUCK_TOKEN=...                      # only while the repository is private
@@ -70,7 +74,7 @@ ENV_WEIRD_BLE="${DUCK_WEIRD_BLE:-}"
 ENV_GSTREAMER="${DUCK_GSTREAMER:-}"
 ENV_RKAIQ="${DUCK_RKAIQ:-}"
 
-REPO="${ENV_REPO:-pollen-robotics/microduck}"
+REPO="${ENV_REPO:-Hiwonder/rdk-dino}"
 REF="${ENV_REF:-main}"
 RAW="https://raw.githubusercontent.com/${REPO}/${REF}/scripts"
 
