@@ -173,7 +173,7 @@ flowchart LR
 </table>
 
 <div align="center">
-  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio 网页控制台" width="94%" />
+  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio 网页控制台" width="100%" />
   <p><em><b>RDK-Dino Studio（:8090）：</b>低延迟 4:3 WebRTC 图传、双虚拟摇杆、一键动作库、嘴部开合与恐龙音效、ToF 自动避障与实时状态遥测。</em></p>
 </div>
 

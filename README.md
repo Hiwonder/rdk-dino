@@ -173,7 +173,7 @@ flowchart LR
 </table>
 
 <div align="center">
-  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio Web Console" width="94%" />
+  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio Web Console" width="100%" />
   <p><em><b>RDK-Dino Studio (:8090):</b> Low-latency 4:3 WebRTC FPV feed, dual virtual joysticks, one-click RL skill triggers, mouth/audio controls, ToF obstacle avoidance & live telemetry.</em></p>
 </div>
 
