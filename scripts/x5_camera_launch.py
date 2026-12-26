@@ -20,7 +20,7 @@ SDK = Path.home() / '.local/share/rdkdino-dev/gstreamer-1.22.12'
 PREFIX = SDK.parent / 'x5-media'
 
 # 与 robotd-params 的 QUALITY_LABELS 保持一致，以便两种板型共用参数文件。
-CAMERA_QUALITIES = ('1080p30', '720p30', '720p15', '360p30')
+CAMERA_QUALITIES = ('1080p30', '960p30', '960p21', '720p30', '720p15', '360p30')
 DEFAULT_CAMERA_QUALITY = '720p30'
 
 
@@ -65,18 +65,24 @@ def camera_settings(params):
         if not isinstance(media, dict):
             raise ValueError('[media] 应为 TOML 表')
     except FileNotFoundError:
-        return DEFAULT_CAMERA_QUALITY, ''
+        return DEFAULT_CAMERA_QUALITY, '', None, 'gcc'
     except (OSError, ImportError, ValueError, OverflowError) as error:
         print(f'{params} 的媒体参数无法加载（{error}），使用 {DEFAULT_CAMERA_QUALITY} 和 Alpha 模组标定',
               file=sys.stderr)
-        return DEFAULT_CAMERA_QUALITY, ''
+        return DEFAULT_CAMERA_QUALITY, '', None, 'gcc'
 
     quality = media.get('quality', DEFAULT_CAMERA_QUALITY)
     if quality not in CAMERA_QUALITIES:
         print(f'{params} 的 [media].quality 无效（{quality!r}），使用 {DEFAULT_CAMERA_QUALITY}',
               file=sys.stderr)
         quality = DEFAULT_CAMERA_QUALITY
-    return quality, camera_intrinsics(params, media.get('intrinsics'))
+    bitrate = media.get('bitrate')
+    if not (type(bitrate) is int and 100_000 <= bitrate <= 20_000_000):
+        bitrate = None
+    cc = media.get('congestion_control', 'gcc')
+    if cc not in ('disabled', 'homegrown', 'gcc'):
+        cc = 'gcc'
+    return quality, camera_intrinsics(params, media.get('intrinsics')), bitrate, cc
 
 
 def camera_intrinsics(params, measured):
@@ -88,7 +94,7 @@ def camera_intrinsics(params, measured):
             raise ValueError('[media.intrinsics] 应为 TOML 表')
         width, height = measured['width'], measured['height']
         if (type(width) is not int or type(height) is not int or not 0 < width <= 0xffffffff
-                or not 0 < height <= 0xffffffff or width * 360 != height * 640):
+                or not 0 < height <= 0xffffffff or (width * 360 != height * 640 and width * 3 != height * 4)):
             raise ValueError('标定尺寸应对应 640×360 未旋转图像或其等比例分辨率')
         distortion = measured.get('distortion', [])
         if not isinstance(distortion, list) or len(distortion) not in (0, 5):
@@ -110,8 +116,14 @@ def run_media(args, state):
     """保持合成预览独立，使测试画面不受真实相机配置影响。"""
     config = state / ('x5-test.toml' if args.test else 'x5-camera.toml')
     source = 'test' if args.test else 'camera'
-    quality, calibration = ('360p30', '') if args.test else camera_settings(args.params)
-    config.write_text(f'[media]\nsource = "{source}"\nquality = "{quality}"\ncongestion_control = "disabled"\n'
+    quality, calibration, bitrate, cc = ('360p30', '', None, 'disabled') if args.test else camera_settings(args.params)
+    if not args.test and quality in ('960p30', '960p21') and not calibration:
+        calibration = (
+            '\n[media.intrinsics]\nwidth = 1280\nheight = 960\n'
+            'fx = 1070.36\nfy = 1070.36\ncx = 640.0\ncy = 480.0\ndistortion = []\n'
+        )
+    bitrate_line = f'bitrate = {bitrate}\n' if bitrate is not None else ''
+    config.write_text(f'[media]\nsource = "{source}"\nquality = "{quality}"\n{bitrate_line}congestion_control = "{cc}"\n'
                       f'{calibration}\n[duck_detector]\nenabled = false\n', encoding='utf-8')
     command = [str(MEDIAD), '--host', args.host, '--port', str(args.port),
                '--web-port', str(args.web_port), '--no-remote', '--rotate', '0',

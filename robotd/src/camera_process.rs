@@ -546,7 +546,7 @@ mod tests {
     #[test]
     fn camera_can_recover_during_policy_motion_and_actions() {
         let intents = Arc::new(Intents::new());
-        let state = RobotState::new(&Params::default(), Path::new("/test/robotd.toml"), intents.clone(), None);
+        let state = RobotState::new(&Params::default(), Path::new("/test/robotd.toml"), intents.clone());
         intents.set_enabled(true);
         assert!(!state.defer_camera_start(&intents));
         state.moving.store(true, Ordering::Relaxed);

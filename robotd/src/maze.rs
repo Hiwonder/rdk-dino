@@ -116,6 +116,51 @@ mod tests {
     }
 
     #[test]
+    fn sample_treats_fresh_no_range_frames_as_open_and_stale_as_not_open() {
+        let settings = Settings {
+            threshold_mm: 500,
+            settle: Duration::ZERO,
+            sample: Duration::from_millis(60),
+            restore: Duration::ZERO,
+            turn_initial: Duration::from_millis(20),
+            turn_final: Duration::from_millis(20),
+            linear_speed: 0.15,
+            angular_speed: 0.5,
+            head_step_deg: 90.0,
+        };
+        let now = Instant::now();
+
+        // Starting with no valid ToF range walks straight forward.
+        let mut forward = Maze::new(0.0);
+        let no_range = Reading { distance_mm: None, stamp: 1 };
+        let out = forward.tick(now, &settings, Some(no_range), 0.0, false);
+        assert_eq!(out.twist, [settings.linear_speed, 0.0, 0.0]);
+        assert_eq!(forward.phase(), "forward");
+
+        // Fresh out-of-range frames during left scan mean left is open -> Turn::Left.
+        let mut maze = Maze::new(0.0);
+        maze.scan(Side::Left);
+        for i in 1..=4u64 {
+            let at = now + Duration::from_millis(20 * i);
+            let reading = Reading { distance_mm: None, stamp: i };
+            maze.tick(at, &settings, Some(reading), PI / 2.0, true);
+        }
+        assert_eq!(maze.phase(), "restore");
+        let after_restore = now + Duration::from_millis(100);
+        let out = maze.tick(after_restore, &settings, Some(Reading { distance_mm: None, stamp: 5 }), 0.0, true);
+        assert_eq!(out.twist, [0.0, 0.0, settings.angular_speed]);
+
+        // Absent/stale ToF frames (None) must NOT mark the side open.
+        let mut stale = Maze::new(0.0);
+        stale.scan(Side::Left);
+        for i in 1..=4u64 {
+            let at = now + Duration::from_millis(20 * i);
+            stale.tick(at, &settings, None, PI / 2.0, true);
+        }
+        assert_eq!(stale.phase(), "settle_right");
+    }
+
+    #[test]
     fn recovery_waits_for_a_full_second_of_fresh_upright_samples() {
         let mut recovery = FallRecovery::new();
         let period = Duration::from_millis(20);
@@ -497,7 +542,8 @@ impl Maze {
                     }
                     if elapsed >= settings.sample {
                         let open = if self.samples.is_empty() {
-                            false // No evidence that this side is clear; try the other side.
+                            // Fresh frames from a healthy ToF with no obstacle in range mean this side is clear.
+                            self.side_frames >= 3
                         } else {
                             self.samples.sort_unstable();
                             let n = self.samples.len();

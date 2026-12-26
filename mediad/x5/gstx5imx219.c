@@ -7,6 +7,10 @@
 #define SD_HEIGHT 360
 #define HD_WIDTH 1280
 #define HD_HEIGHT 720
+#define Q960_WIDTH 1280
+#define Q960_HEIGHT 960
+#define SENSOR_4X3_WIDTH 1632
+#define SENSOR_4X3_HEIGHT 1232
 #define SENSOR_WIDTH 1920
 #define SENSOR_HEIGHT 1080
 #define SENSOR_FPS 30
@@ -15,6 +19,7 @@
 #define OUTPUT_CAPS(w, h) FRAME_CAPS "width=(int)" G_STRINGIFY(w) ", height=(int)" G_STRINGIFY(h)
 #define SD_CAPS OUTPUT_CAPS(SD_WIDTH, SD_HEIGHT)
 #define HD_CAPS OUTPUT_CAPS(HD_WIDTH, HD_HEIGHT)
+#define Q960_CAPS OUTPUT_CAPS(Q960_WIDTH, Q960_HEIGHT)
 #define FHD_CAPS OUTPUT_CAPS(SENSOR_WIDTH, SENSOR_HEIGHT)
 
 typedef struct {
@@ -27,7 +32,7 @@ typedef GstPushSrcClass X5SrcClass;
 G_DEFINE_TYPE(X5Src, x5_src, GST_TYPE_PUSH_SRC)
 
 static GstStaticPadTemplate output = GST_STATIC_PAD_TEMPLATE(
-    "src", GST_PAD_SRC, GST_PAD_ALWAYS, GST_STATIC_CAPS(SD_CAPS "; " HD_CAPS "; " FHD_CAPS));
+    "src", GST_PAD_SRC, GST_PAD_ALWAYS, GST_STATIC_CAPS(SD_CAPS "; " HD_CAPS "; " Q960_CAPS "; " FHD_CAPS));
 
 enum { PROP_OUTPUT_WIDTH = 1, PROP_OUTPUT_HEIGHT };
 
@@ -48,7 +53,7 @@ static void x5_set_property(GObject *object, guint property, const GValue *value
 
 /* 对外暴露已选尺寸，便于核对源实例的协商结果。 */
 static void x5_get_property(GObject *object, guint property, GValue *value, GParamSpec *spec) {
-    const X5Src *src = (X5Src *)object;
+    const X5Src *src = (const X5Src *)object;
     switch (property) {
     case PROP_OUTPUT_WIDTH:
         g_value_set_uint(value, src->output_width);
@@ -67,6 +72,8 @@ static const gchar *x5_output_caps(const X5Src *src) {
         return SD_CAPS;
     if (src->output_width == HD_WIDTH && src->output_height == HD_HEIGHT)
         return HD_CAPS;
+    if (src->output_width == Q960_WIDTH && src->output_height == Q960_HEIGHT)
+        return Q960_CAPS;
     if (src->output_width == SENSOR_WIDTH && src->output_height == SENSOR_HEIGHT)
         return FHD_CAPS;
     return NULL;
@@ -97,22 +104,23 @@ static gboolean x5_stop(GstBaseSrc *base) {
     return TRUE;
 }
 
-/* 统一传感器输入模式，使各档位保留相同的取景范围。
- * SDK 自动补一个 (0, 0) 原尺寸通道，1080p 只使用这一路。
- */
+/* 16:9 档位使用 1920x1080 裁剪模式，4:3 960p 使用 1632x1232 2x2 binning 全视场模式。 */
 static gboolean x5_start(GstBaseSrc *base) {
     X5Src *src = (X5Src *)base;
     if (!x5_output_caps(src)) {
         GST_ELEMENT_ERROR(src, RESOURCE, SETTINGS,
             ("不支持 %u×%u 的 VSE 输出", src->output_width, src->output_height),
-            ("仅支持 640×360、1280×720 和 1920×1080"));
+            ("仅支持 640×360、1280×720、1280×960 和 1920×1080"));
         return FALSE;
     }
+    const gboolean is_4x3 = (src->output_width == Q960_WIDTH && src->output_height == Q960_HEIGHT);
     sp_sensors_parameters sensor = {
-        .raw_height = SENSOR_HEIGHT, .raw_width = SENSOR_WIDTH, .fps = SENSOR_FPS,
+        .raw_height = is_4x3 ? SENSOR_4X3_HEIGHT : SENSOR_HEIGHT,
+        .raw_width = is_4x3 ? SENSOR_4X3_WIDTH : SENSOR_WIDTH,
+        .fps = SENSOR_FPS,
     };
     int32_t width = (int32_t)src->output_width, height = (int32_t)src->output_height;
-    const int32_t channels = width == SENSOR_WIDTH ? 0 : 1;
+    const int32_t channels = (!is_4x3 && width == SENSOR_WIDTH) ? 0 : 1;
     src->camera = sp_init_vio_module();
     if (!src->camera) {
         GST_ELEMENT_ERROR(src, RESOURCE, OPEN_READ, ("无法初始化 X5 VIO"), (NULL));
@@ -158,10 +166,10 @@ static void x5_src_class_init(X5SrcClass *klass) {
     GParamFlags flags = G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS;
     g_object_class_install_property(object, PROP_OUTPUT_WIDTH,
         g_param_spec_uint("output-width", "Output width",
-            "Width of the 640x360, 1280x720 or 1920x1080 VSE output", 0, G_MAXUINT, SD_WIDTH, flags));
+            "Width of the 640x360, 1280x720, 1280x960 or 1920x1080 VSE output", 0, G_MAXUINT, SD_WIDTH, flags));
     g_object_class_install_property(object, PROP_OUTPUT_HEIGHT,
         g_param_spec_uint("output-height", "Output height",
-            "Height of the 640x360, 1280x720 or 1920x1080 VSE output", 0, G_MAXUINT, SD_HEIGHT, flags));
+            "Height of the 640x360, 1280x720, 1280x960 or 1920x1080 VSE output", 0, G_MAXUINT, SD_HEIGHT, flags));
     GstElementClass *element = GST_ELEMENT_CLASS(klass);
     gst_element_class_set_static_metadata(element, "X5 IMX219", "Source/Video",
         "IMX219 capture with VSE scaling", "WonderDuck");

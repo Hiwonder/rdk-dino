@@ -181,6 +181,10 @@ impl Shared {
         if reading.sampled_monotonic_ns == 0
             || now_ns < reading.sampled_monotonic_ns
             || now_ns - reading.sampled_monotonic_ns > READING_MAX_AGE_NS
+            || matches!(
+                reading.sensor_status,
+                proto::DistanceSensorStatus::Unavailable | proto::DistanceSensorStatus::Error
+            )
         {
             return None;
         }

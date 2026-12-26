@@ -1,0 +1,14 @@
+[Unit]
+Description=RDK-Dino 本机 IMX219 1632x1232 4:3 标定与画质调优
+ConditionPathExists=/etc/robot/camera/imx219-1632x1232-local.json
+ConditionPathExists=/usr/hobot/lib/sensor/imx219_1632x1232_tuning.json
+Before=cam-service.service
+
+[Mount]
+What=/etc/robot/camera/imx219-1632x1232-local.json
+Where=/usr/hobot/lib/sensor/imx219_1632x1232_tuning.json
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=local-fs.target
