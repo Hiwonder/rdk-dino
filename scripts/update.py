@@ -1172,7 +1172,7 @@ def install_release(runtime, source, version, text, channel, unattended, job_id=
             changed_origin = True
             if offline:
                 report(phase, activity='offline_source')
-                main_bundle, studio_bundle = stage / 'wonderduck.bundle', stage / 'studio.bundle'
+                main_bundle, studio_bundle = (stage / name for name in offline.BUNDLES)
                 for bundle, expected in ((main_bundle, release['source_revision']),
                                          (studio_bundle, release['studio_revision'])):
                     heads = command(['git', 'bundle', 'list-heads', str(bundle), 'HEAD'],

@@ -196,7 +196,7 @@ def update(root, version, channel='main', offline_studio=None):
                            'submodule.' + STUDIO + '.path')
     declared_url = output(root, 'config', '--blob', revision + ':.gitmodules', '--get',
                           'submodule.' + STUDIO + '.url')
-    if declared_path != STUDIO or declared_url not in ('../wonderduck_studio.git', STUDIO_URL, GITEE_STUDIO_URL):
+    if declared_path != STUDIO or declared_url not in ('../rdk-dino_studio.git', '../wonderduck_studio.git', STUDIO_URL, GITEE_STUDIO_URL):
         raise ValueError('发布版本的 Studio 地址无效')
 
     studio_path, initialized = studio_repository(root)

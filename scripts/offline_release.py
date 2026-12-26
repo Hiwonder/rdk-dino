@@ -8,9 +8,9 @@ import tarfile
 import tempfile
 
 
-SOURCE_ASSET = 'wonderduck-source.tar'
-BUILD_ASSET = 'wonderduck-build.tar'
-BUNDLES = ('wonderduck.bundle', 'studio.bundle')
+SOURCE_ASSET = 'rdk-dino-source.tar'
+BUILD_ASSET = 'rdk-dino-build.tar'
+BUNDLES = ('rdk-dino.bundle', 'studio.bundle')
 SOURCE_MANIFEST = 'source.json'
 SOURCE_SIGNATURE = 'source.json.sig'
 MAX_PAYLOAD = 1024 ** 3
@@ -31,7 +31,7 @@ class PackageMember(tarfile.TarInfo):
 def package(runtime, root, output, key, manifest):
     with tempfile.TemporaryDirectory(prefix='offline-release-') as directory:
         stage = Path(directory)
-        for name, repo in zip(BUNDLES, (root, root / 'extensions/wonderduck_studio')):
+        for name, repo in zip(BUNDLES, (root, root / 'extensions/rdk-dino_studio')):
             subprocess.run(['git', '-C', str(repo), 'bundle', 'create', str(stage / name), 'HEAD'],
                            check=True)
             if (stage / name).stat().st_size > LIMITS[name]:
