@@ -97,22 +97,6 @@ Every movement below runs learned ONNX policies or onboard perception pipelines 
 
 ---
 
-## Multi-Mode Control: PS3 Gamepad & Web Console
-
-Operate **RDK-Dino** effortlessly with either a **Bluetooth PS3 gamepad** for tactile, zero-latency play or the zero-install **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** web console in any browser.
-
-<div align="center">
-  <img src="./docs/media/control-gamepad.jpg" alt="RDK-Dino Bluetooth PS3 Gamepad Control" width="100%" />
-  <p><em><b>Bluetooth PS3 Gamepad Control:</b> Dual analog sticks for omnidirectional walking & head pose, with dedicated buttons for Sit/Stand, Ground Pickup, Left/Right Ball Kick, and expressive dinosaur motions. See the <a href="docs/update-and-deployment.md#ps3-gamepad-pairing-on-rdk-x5">PS3 Gamepad Pairing Guide</a>.</em></p>
-</div>
-
-<div align="center">
-  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio Web Console" width="100%" />
-  <p><em><b>RDK-Dino Studio (:8090):</b> Low-latency 4:3 WebRTC FPV feed, dual virtual joysticks, one-click RL skill triggers, mouth/audio controls, ToF obstacle avoidance & live telemetry.</em></p>
-</div>
-
----
-
 ## Try It Live in Your Browser
 
 Experience built-in bipedal RL policies directly in your browser with zero installation (no GPU required; to validate your newly trained RDK-Dino policies locally, use `rdk_dino_web_replay.py` in **[rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)**):
@@ -135,6 +119,32 @@ Experience built-in bipedal RL policies directly in your browser with zero insta
     </td>
   </tr>
 </table>
+
+---
+
+## Multiple Control Methods
+
+Operate **RDK-Dino** flexibly across multiple interfaces — **Bluetooth PS3 Gamepad**, **Mobile App (iOS / Android)**, and the zero-install **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** web console.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/control-gamepad.jpg" alt="RDK-Dino Bluetooth PS3 Gamepad Control" width="100%" /><br />
+      <b>PS3 Gamepad Control</b><br />
+      <sub>Dual analog sticks for smooth walking & head pose, one-click RL skill buttons (<a href="docs/update-and-deployment.md#ps3-gamepad-pairing-on-rdk-x5">Pairing Guide</a>)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/control-app.jpg" alt="RDK-Dino Mobile App Control" width="100%" /><br />
+      <b>Mobile App Control</b><br />
+      <sub>Intuitive iOS / Android App remote control for interactive play & multi-robot battles</sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio Web Console" width="100%" />
+  <p><em><b>RDK-Dino Studio Web Console (:8090):</b> Low-latency 4:3 WebRTC FPV feed, dual virtual joysticks, one-click RL skill triggers, mouth/audio controls, ToF obstacle avoidance & live telemetry.</em></p>
+</div>
 
 ---
 

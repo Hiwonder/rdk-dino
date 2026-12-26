@@ -97,22 +97,6 @@
 
 ---
 
-## 多模式操控：PS3 蓝牙手柄 & Web 控制台
-
-**RDK-Dino** 同时支持 **PS3 蓝牙手柄实体遥控** 与免安装 **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** 网页控制台，满足日常互动把玩、演示与开发调试需求。
-
-<div align="center">
-  <img src="./docs/media/control-gamepad.jpg" alt="RDK-Dino PS3 蓝牙手柄遥控" width="100%" />
-  <p><em><b>PS3 蓝牙手柄实体遥控：</b>双模拟摇杆丝滑控制全向行走与头部姿态，快捷按键一键触发坐站切换、地面拾取、左/右踢球等强化学习技能。配对方法见 <a href="docs/update-and-deployment_zh.md#rdk-x5-的-ps3-手柄连接">PS3 手柄连接指南</a>。</em></p>
-</div>
-
-<div align="center">
-  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio 网页控制台" width="100%" />
-  <p><em><b>RDK-Dino Studio（:8090）：</b>低延迟 4:3 WebRTC 图传、双虚拟摇杆、一键动作库、嘴部开合与恐龙音效、ToF 自动避障与实时状态遥测。</em></p>
-</div>
-
----
-
 ## 在线浏览器仿真器（免安装即开即玩）
 
 直接在浏览器中**快速体验**双足强化学习动作策略，无需安装软件或独立显卡（自行训练 RDK-Dino 新策略后的本地仿真验证请使用 **[rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)** 中的 `rdk_dino_web_replay.py`）：
@@ -135,6 +119,32 @@
     </td>
   </tr>
 </table>
+
+---
+
+## 支持多种操控方式
+
+**RDK-Dino** 支持 **PS3 蓝牙手柄控制**、**手机 APP 控制（iOS / Android）** 以及免安装 **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** 网页控制台，兼顾趣味互动把玩、多人对战与专业调试。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/media/control-gamepad.jpg" alt="RDK-Dino 手柄控制" width="100%" /><br />
+      <b>手柄控制</b><br />
+      <sub>PS3 蓝牙手柄双摇杆操控行走与头姿，一键触发 RL 动作（<a href="docs/update-and-deployment_zh.md#rdk-x5-的-ps3-手柄连接">配对指南</a>）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/media/control-app.jpg" alt="RDK-Dino 手机 APP 控制" width="100%" /><br />
+      <b>手机 APP 控制</b><br />
+      <sub>iOS / Android 手机直连操控，轻松实现趣味互动与双机足球对战</sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="./docs/media/studio-console-zh.jpg" alt="RDK-Dino Studio 网页控制台" width="100%" />
+  <p><em><b>RDK-Dino Studio 网页控制台（:8090）：</b>低延迟 4:3 WebRTC 图传、双虚拟摇杆、一键动作库、嘴部开合与恐龙音效、ToF 自动避障与实时状态遥测。</em></p>
+</div>
 
 ---
 
