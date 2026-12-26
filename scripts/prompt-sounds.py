@@ -449,6 +449,10 @@ class PromptService:
         self.child_timeout = PLAYER_TIMEOUT
         self.network = None
         self.network_played = None
+        try:
+            self.network_boot_id = "boot:" + Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        except OSError:
+            self.network_boot_id = "boot:default"
         self.network_startup_pending = False
         self.network_startup_generation = None
         self.child_network_instance = None
@@ -479,8 +483,6 @@ class PromptService:
             return
         self.startup_instance = None
         self.startup_pending = False
-        self.network_startup_pending = False
-        self.network_startup_generation = None
         if instance is None:
             return
         status = robot_result(self.socket_path, "robot.health")
@@ -490,8 +492,6 @@ class PromptService:
                 self.startup_pending = True
                 self.startup_deadline = now + 30.0
                 self.next_startup = now
-            if self.network is not None and instance != self.network_played:
-                self.network_startup_pending = True
 
     def mark_startup_played(self, instance, now):
         self.startup_played = instance
@@ -640,7 +640,7 @@ class PromptService:
         self.child_kind, self.child_started = kind, now
         self.child_timeout = timeout
         self.child_startup_instance = self.startup_instance if kind == "startup" else None
-        self.child_network_instance = self.startup_instance if kind == "network" else None
+        self.child_network_instance = self.network_boot_id if kind == "network" else None
 
     def finish_child(self, now):
         if self.child is None:
@@ -676,7 +676,7 @@ class PromptService:
                 if (self.pending_network is not None and self.pending_network[1]
                         and self.child_network_instance is not None):
                     self.mark_network_played(self.child_network_instance, now)
-                    if self.child_network_instance == self.startup_instance:
+                    if self.child_network_instance == self.network_boot_id:
                         self.network_startup_pending = False
                         self.network_startup_generation = None
                 self.pending_network = None
@@ -723,6 +723,8 @@ class PromptService:
         self.sync_volume(now)
         if self.child is not None or not self.audio_enabled:
             return
+        if not Path("/proc/asound/aic3104").exists():
+            return
         if self.startup_pending:
             if now >= self.startup_deadline:
                 self.startup_pending = False
@@ -735,7 +737,7 @@ class PromptService:
         if self.network is not None:
             if (self.network_startup_generation is not None
                     and self.network_startup_generation != self.network.current_generation()
-                    and self.network_played != self.startup_instance):
+                    and self.network_played != self.network_boot_id):
                 # A newer switch superseded the startup request. Request the
                 # new network and let the worker wait for that transition.
                 self.network_startup_generation = None
@@ -756,8 +758,7 @@ class PromptService:
                 if (not self.network.automatic_enabled()
                         or (generation is not None and generation != self.network.current_generation())):
                     self.pending_network = None
-            if (self.pending_network is not None and now >= self.next_network
-                    and (not self.pending_network[1] or self.startup_instance is not None)):
+            if self.pending_network is not None and now >= self.next_network:
                 self.launch("network", now)
 
     def run(self):
@@ -770,6 +771,8 @@ class PromptService:
             except (OSError, UnicodeError) as error:
                 if not isinstance(error, FileNotFoundError):
                     self.warn("Cannot read network speech state: {}".format(error), time.monotonic())
+            if self.network_played != self.network_boot_id:
+                self.network_startup_pending = True
             self.network.start()
         try:
             while not self.stopping:
