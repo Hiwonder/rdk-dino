@@ -7,13 +7,13 @@
 **Fully Open-Source 15-DOF Bipedal Robot Dinosaur Powered by D-Robotics RDK X5 for Reinforcement Learning & Embodied AI**
 
 [![License: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
-[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/3D%20Models-CC%20BY--NC--SA%204.0-orange.svg)](https://github.com/Hiwonder/rdkdino_rl/blob/main/LICENSE-RDKDINO-MODELS.md)
+[![Models: CC BY-NC-SA 4.0](https://img.shields.io/badge/3D%20Models-CC%20BY--NC--SA%204.0-orange.svg)](https://github.com/Hiwonder/rdk-dino_rl/blob/main/LICENSE-RDKDINO-MODELS.md)
 [![Rust Runtime](https://img.shields.io/badge/Runtime-Rust%20%2B%20ONNX-000000.svg?logo=rust)](#repository-architecture)
 [![Platform](https://img.shields.io/badge/Hardware-RDK%20X5%20%2B%20AT32-green.svg)](#hardware--visual-showcase)
-[![RL Stack](https://img.shields.io/badge/RL-MuJoCo%20Warp%20%2B%20PPO-FF7A2F.svg)](https://github.com/Hiwonder/rdkdino_rl)
+[![RL Stack](https://img.shields.io/badge/RL-MuJoCo%20Warp%20%2B%20PPO-FF7A2F.svg)](https://github.com/Hiwonder/rdk-dino_rl)
 [![Online Simulator](https://img.shields.io/badge/Browser%20Sim-Try%20Live%20Demo-brightgreen.svg)](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)
 
-[**Try Browser Simulator**](https://wonderrl.hiwonder.com/WonderDuck/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdkdino_rl) · [**Update & Build Guide**](docs/update-and-deployment.md) · [**Community Forum**](https://forum.hiwonder.com/)
+[**Try Browser Simulator**](https://wonderrl.hiwonder.com/WonderDuck/Simulator/) · [**RDK-Dino Studio**](https://github.com/Hiwonder/rdk-dino_studio) · [**RDK-Dino RL**](https://github.com/Hiwonder/rdk-dino_rl) · [**Update & Build Guide**](docs/update-and-deployment.md) · [**Community Forum**](https://forum.hiwonder.com/)
 
 **English** | [简体中文](README_zh.md)
 
@@ -25,7 +25,7 @@
 
 **Unlike closed-source consumer entertainment robots with fixed behaviors, RDK-Dino is a full-stack open-source bipedal robotics platform built for reinforcement learning (RL) and embodied AI research.** Embodied AI and bipedal locomotion shouldn't stay locked behind black-box hardware or prohibitive lab setups. **RDK-Dino** is engineered around one conviction: **ship fully assembled and calibrated out of the box, while open-sourcing the entire software and RL stack — from onboard Rust real-time control and web console to GPU-accelerated MuJoCo Warp training.**
 
-Powered by the **D-Robotics RDK X5 Module (Sunrise 5, 10 TOPS BPU)** paired with an **AT32** real-time co-processor and **15× HX-08LCM coreless magnetic-encoder bus servos**, RDK-Dino bridges high-performance edge AI perception with agile bipedal reinforcement learning. Developers can unbox it in minutes, control built-in RL policies straight from a browser, train custom gaits and skills in `rdkdino_rl`, and hot-swap exported `.onnx` policies onto the physical robot with zero firmware reflashing.
+Powered by the **D-Robotics RDK X5 Module (Sunrise 5, 10 TOPS BPU)** paired with an **AT32** real-time co-processor and **15× HX-08LCM coreless magnetic-encoder bus servos**, RDK-Dino bridges high-performance edge AI perception with agile bipedal reinforcement learning. Developers can unbox it in minutes, control built-in RL policies straight from a browser, train custom gaits and skills in `rdk-dino_rl`, and hot-swap exported `.onnx` policies onto the physical robot with zero firmware reflashing.
 
 ---
 
@@ -33,7 +33,7 @@ Powered by the **D-Robotics RDK X5 Module (Sunrise 5, 10 TOPS BPU)** paired with
 
 - **High-Compute Dual-Brain Architecture (RDK X5 + AT32)** — Combines the **D-Robotics RDK X5 Module (Sunrise 5)** octa-core ARM Cortex-A55 Linux computer (`10 TOPS BPU`, hardware H.264 WebRTC streaming, edge AI perception, 50 Hz ONNX policy inference) with a dedicated **AT32** real-time co-processor for deterministic high-frequency serial bus servo polling and IMU synchronization.
 - **[Coreless Magnetic-Encoder Servos](https://www.hiwonder.com/products/hx-08lcm) & Dual-Axis Metal Frame** — Actuated by **15× [HX-08LCM](https://www.hiwonder.com/products/hx-08lcm)** coreless magnetic-encoder serial bus servos (`8 kg·cm` torque, `0.06 s/60°` speed, stainless steel gears, metal servo horns) mounted inside a **dual-axis anodized aluminum alloy load-bearing frame** with anti-slip foot pads — engineered to withstand repeated falls during RL experimentation.
-- **Complete Sim-to-Real Closed Loop** — Train PPO policies across thousands of parallel environments in MuJoCo Warp via **[rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)**, verify them in CPU browser replay, and upload exported `.onnx` policies straight to RDK-Dino via **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** for `50 Hz` onboard inference.
+- **Complete Sim-to-Real Closed Loop** — Train PPO policies across thousands of parallel environments in MuJoCo Warp via **[rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)**, verify them in CPU browser replay, and upload exported `.onnx` policies straight to RDK-Dino via **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** for `50 Hz` onboard inference.
 - **Multimodal Edge Perception & Audio** — Equipped with an `8 MP` wide-angle MIPI CSI camera (`IMX219`, hardware H.264 `960p30` 4:3 low-latency FPV), `VL53L0X` (`TOF200C`, up to `2 m`) laser ranging sensor, `QMI8658` 6-axis IMU, and `TLV320AIC3104` audio codec with microphone & speaker — supporting visual line following, target/person tracking, ToF obstacle avoidance, and interactive voice/dinosaur sound effects.
 - **Zero-Install Web Console & Gamepad Control** — Connect over Wi-Fi and open **[RDK-Dino Studio](https://github.com/Hiwonder/rdk-dino_studio)** (`http://<device-ip>:8090`) for live low-latency camera view, virtual joysticks, real-time 3D pose digital twin, servo & IMU calibration, visual action editing, online ONNX model updates, and rollback-safe OTA upgrades — plus Bluetooth PS3 gamepad support.
 - **Ready Out of the Box, Open for Research** — Arrives pre-assembled and factory-calibrated with six ready-to-run RL policies (`walk`, `stand`, `sitstand`, `ground_pick`, `kick_left`, `kick_right`) while keeping every daemon, controller, web console, and RL task open source.
@@ -99,7 +99,7 @@ Every movement below runs learned ONNX policies or onboard perception pipelines 
 
 ## Try It Live in Your Browser
 
-Experience built-in bipedal RL policies directly in your browser with zero installation (no GPU required; to validate your newly trained RDK-Dino policies locally, use `rdk_dino_web_replay.py` in **[rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)**):
+Experience built-in bipedal RL policies directly in your browser with zero installation (no GPU required; to validate your newly trained RDK-Dino policies locally, use `rdk_dino_web_replay.py` in **[rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)**):
 
 - **Online Simulator**: https://wonderrl.hiwonder.com/WonderDuck/Simulator/
 
@@ -130,12 +130,12 @@ This repository (`Hiwonder/rdk-dino`) is the **onboard robot runtime and control
 | :--- | :--- | :--- | :--- |
 | **Onboard Control Runtime** | **[Hiwonder/rdk-dino](https://github.com/Hiwonder/rdk-dino)** *(this repo)* | Rust real-time control daemon (`robotd`), ONNX policy runner, servo bus, IMU, BLE/PS3 gamepad, ToF & X5 WebRTC (`mediad`) | Apache-2.0 |
 | **Web Console (Studio)** | **[Hiwonder/rdk-dino_studio](https://github.com/Hiwonder/rdk-dino_studio)** | Zero-install web console (`:8090`) for motion control, 3D pose telemetry, IMU/servo calibration, action editing & `.onnx` deployment *(git submodule)* | AGPL-3.0 |
-| **RL Training Stack** | **[Hiwonder/rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl)** | MuJoCo Warp + `mjlab` + `rsl_rl` PPO training, RDK-Dino MJCF/CAD meshes, BAM actuator model, web replay & ONNX export | Apache-2.0 / CC BY-NC-SA 4.0 |
+| **RL Training Stack** | **[Hiwonder/rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl)** | MuJoCo Warp + `mjlab` + `rsl_rl` PPO training, RDK-Dino MJCF/CAD meshes, BAM actuator model, web replay & ONNX export | Apache-2.0 / CC BY-NC-SA 4.0 |
 | **Online Simulator** | **[wonderrl.hiwonder.com](https://wonderrl.hiwonder.com/WonderDuck/Simulator/)** | Zero-install browser sandbox for quick try-out of built-in policies | — |
 
 ```mermaid
 flowchart LR
-    RL["rdkdino_rl<br/>(MuJoCo Warp PPO Training & Web Replay)"] -->|"Export & Upload *.onnx"| Studio["rdk-dino_studio<br/>(Web Console :8090)"]
+    RL["rdk-dino_rl<br/>(MuJoCo Warp PPO Training & Web Replay)"] -->|"Export & Upload *.onnx"| Studio["rdk-dino_studio<br/>(Web Console :8090)"]
     Studio <-->|"JSON-RPC / WebRTC"| Runtime["rdk-dino<br/>(Rust robotd @ 50 Hz · RDK X5)"]
     Runtime --> Robot["Physical RDK-Dino<br/>(15-DOF · RDK X5 + AT32)"]
     Sim["Online Browser Simulator<br/>(Quick Try-Out)"] -.->|"Explore RL Locomotion"| Robot
@@ -194,7 +194,7 @@ flowchart LR
 | **Co-Processor** | `AT32` real-time MCU (bus ID `200`) for deterministic servo bus I/O & sensor sync |
 | **Sensors & Audio** | `8 MP` wide-angle MIPI CSI camera (`IMX219`, `960p30` 4:3 H.264 WebRTC), `QMI8658` 6-axis IMU, `VL53L0X` (`TOF200C`, up to `2 m`), `TLV320AIC3104` codec with mic & speaker |
 | **Built-In RL Policies** | `50 Hz` ONNX Runtime: `walk`, `stand`, `sitstand`, `ground_pick`, `kick_left`, `kick_right` (supports online model updates) |
-| **Connectivity & Software** | Wi-Fi (AP/STA), BLE, Bluetooth PS3 gamepad, WebRTC; **RDK-Dino Studio** (`:8090`), `rdkdino_rl` |
+| **Connectivity & Software** | Wi-Fi (AP/STA), BLE, Bluetooth PS3 gamepad, WebRTC; **RDK-Dino Studio** (`:8090`), `rdk-dino_rl` |
 
 ---
 
@@ -240,7 +240,7 @@ Detailed OTA update workflows, computer cross-compilation commands (`cargo-zigbu
 
 - Core runtime source code in this repository is licensed under the [Apache-2.0 License](LICENSE).
 - Submodule `extensions/rdk-dino_studio` is licensed under [AGPL-3.0](https://github.com/Hiwonder/rdk-dino_studio/blob/main/LICENSE).
-- RDK-Dino 3D models and meshes in [rdkdino_rl](https://github.com/Hiwonder/rdkdino_rl/blob/main/LICENSE-RDKDINO-MODELS.md) and Studio's 3D viewer assets are licensed under **CC BY-NC-SA 4.0**.
+- RDK-Dino 3D models and meshes in [rdk-dino_rl](https://github.com/Hiwonder/rdk-dino_rl/blob/main/LICENSE-RDKDINO-MODELS.md) and Studio's 3D viewer assets are licensed under **CC BY-NC-SA 4.0**.
 
 ## Acknowledgments
 
